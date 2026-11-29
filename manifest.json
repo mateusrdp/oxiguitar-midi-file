@@ -1,5 +1,5 @@
 {
-  "interface": "1.7",
+  "interface": "2.0",
   "id": "oxiguitar.midi-file",
   "name": "MIDI files",
   "version": "0.2.0",
