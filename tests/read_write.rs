@@ -138,7 +138,7 @@ fn song() -> Vec<u8> {
 /// The score a file reads into.
 fn read(data: &[u8]) -> Score {
     let read = oxiguitar_midi_file_plugin::read(data).expect("the file reads");
-    wire::from_wire2(read.score).expect("the score converts")
+    wire::from_wire(read.score).expect("the score converts")
 }
 
 /// Each note struck on a track's first staff: (bar, position in the bar,
@@ -250,7 +250,7 @@ fn a_played_file_reads_on_the_grid() {
 #[test]
 fn what_is_read_is_written_and_reads_back_the_same() {
     let score = read(&song());
-    let written = oxiguitar_midi_file_plugin::write(&wire::to_wire2(&score)).expect("writes");
+    let written = oxiguitar_midi_file_plugin::write(&wire::to_wire(&score)).expect("writes");
     assert!(
         written
             .losses
@@ -286,7 +286,7 @@ fn repeats_are_written_out() {
     let mut score = read(&song());
     score.master_bars[0].repeat_start = true;
     score.master_bars[0].repeat_end = Some(2);
-    let written = oxiguitar_midi_file_plugin::write(&wire::to_wire2(&score)).unwrap();
+    let written = oxiguitar_midi_file_plugin::write(&wire::to_wire(&score)).unwrap();
     assert!(written.losses.iter().any(|l| l.message.contains("repeats")));
     let again = read(&written.data);
     assert_eq!(again.master_bars.len(), 4, "bar 1 twice, then bars 2 and 3");

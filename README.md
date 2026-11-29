@@ -18,7 +18,7 @@ It is not the plugin that makes OxiGuitar's sound: that one is oxiguitar-midi, w
 
 The picture is [`fixtures/oxiguitar-test.mid`](fixtures/oxiguitar-test.mid) opened in OxiGuitar: OxiGuitar's own test song saved by this plugin, its repeat played out, the triplet, the tie and the lyrics read back, the frets found again as it opened.
 
-The file type is decided from the file's contents, never from its extension: OxiGuitar recognises a MIDI file by the `MThd` at its start, and a RIFF MIDI file by `RMID` in its header. It needs OxiGuitar 0.18 or later (plugin interface 2.0).
+The file type is decided from the file's contents, never from its extension: OxiGuitar recognises a MIDI file by the `MThd` at its start, and a RIFF MIDI file by `RMID` in its header. It needs OxiGuitar 0.18 or later (plugin interface 3.0).
 
 [docs/design.md](docs/design.md) says what is read and written and what is left out, and why.
 
@@ -36,7 +36,7 @@ Found a file it reads wrongly? Please [open an issue](https://github.com/mateusr
 
 ## Build and test
 
-Rust 1.99 or later from [rustup](https://rustup.rs). The plugin SDK, the score model and the player come from OxiGuitar's repository by git tag (`v0.24.0`); nothing of OxiGuitar's is on crates.io. The files themselves are parsed and written with the [midly](https://crates.io/crates/midly) crate.
+Rust 1.99 or later from [rustup](https://rustup.rs). The plugin SDK, the score model and the player come from OxiGuitar's repository by its git tag (`v0.25.0`); nothing of OxiGuitar's is on crates.io. The files themselves are parsed and written with the [midly](https://crates.io/crates/midly) crate.
 
 ```sh
 cargo test                  # the reader, the writer, and the plugin as an .oxp file

@@ -22,7 +22,7 @@ mod write;
 
 use oxiguitar_model::wire;
 use oxiguitar_plugin::{
-    Error, ErrorKind, FormatReader2, FormatWriter2, Host, Plugin, Read2, Written, score2,
+    Error, ErrorKind, FormatReader, FormatWriter, Host, Plugin, Read, Written, score,
 };
 
 /// The id of Standard MIDI Files in `manifest.json`.
@@ -33,19 +33,19 @@ pub const RMI: &str = "rmi";
 
 /// Reads a MIDI file, plain or RIFF, into OxiGuitar's score and its
 /// import log.
-pub fn read(data: &[u8]) -> Result<Read2, Error> {
+pub fn read(data: &[u8]) -> Result<Read, Error> {
     let imported = read::read(data).map_err(invalid)?;
     imported.score.check_structure().map_err(invalid)?;
-    Ok(Read2 {
-        score: wire::to_wire2(&imported.score),
+    Ok(Read {
+        score: wire::to_wire(&imported.score),
         log: imported.log.into_entries(),
     })
 }
 
 /// Writes `score` as a Standard MIDI File (format 1), with what the file
 /// can't hold.
-pub fn write(score: &score2::Score2) -> Result<Written, Error> {
-    let score = wire::from_wire2(score.clone()).map_err(invalid)?;
+pub fn write(score: &score::Score) -> Result<Written, Error> {
+    let score = wire::from_wire(score.clone()).map_err(invalid)?;
     let (data, losses) = write::write(&score).map_err(invalid)?;
     Ok(Written {
         data,
@@ -73,25 +73,23 @@ impl Plugin for MidiFile {
         Ok(MidiFile)
     }
 
-    // The score version 2 (interface 1.2 and later), which holds the
-    // palette's marks (1.6) the writer plays.
-    fn reader2(&self, format: &str) -> Option<&dyn FormatReader2> {
-        matches!(format, MID | RMI).then_some(self as &dyn FormatReader2)
+    fn reader(&self, format: &str) -> Option<&dyn FormatReader> {
+        matches!(format, MID | RMI).then_some(self as &dyn FormatReader)
     }
 
-    fn writer2(&self, format: &str) -> Option<&dyn FormatWriter2> {
-        (format == MID).then_some(self as &dyn FormatWriter2)
+    fn writer(&self, format: &str) -> Option<&dyn FormatWriter> {
+        (format == MID).then_some(self as &dyn FormatWriter)
     }
 }
 
-impl FormatReader2 for MidiFile {
-    fn read(&self, data: &[u8]) -> Result<Read2, Error> {
+impl FormatReader for MidiFile {
+    fn read(&self, data: &[u8]) -> Result<Read, Error> {
         read(data)
     }
 }
 
-impl FormatWriter2 for MidiFile {
-    fn write(&self, score: &score2::Score2) -> Result<Written, Error> {
+impl FormatWriter for MidiFile {
+    fn write(&self, score: &score::Score) -> Result<Written, Error> {
         write(score)
     }
 }
