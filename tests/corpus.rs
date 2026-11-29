@@ -35,8 +35,8 @@ fn round_trip(data: &[u8]) -> Result<Outcome, String> {
     let first = read(data, "the file")?;
     let second = read(&write(&first.score, "it")?.data, "what it wrote")?;
     let third = read(&write(&second.score, "it")?.data, "what it wrote again")?;
-    let a = wire::from_wire2(second.score).map_err(|e| e.to_string())?;
-    let b = wire::from_wire2(third.score).map_err(|e| e.to_string())?;
+    let a = wire::from_wire(second.score).map_err(|e| e.to_string())?;
+    let b = wire::from_wire(third.score).map_err(|e| e.to_string())?;
     if a.master_bars.len() != b.master_bars.len() {
         return Err(format!(
             "the second trip changed the bars: {} became {}",
