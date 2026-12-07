@@ -553,7 +553,6 @@ impl Builder {
         }
         let score = Score {
             plugins: Default::default(),
-            track_bar_colors: Default::default(),
             info,
             initial_tempo,
             tempo_label: String::new(),
@@ -1047,6 +1046,8 @@ fn rest_bar(span: &BarSpan, kind: Kind) -> Bar {
         clef: kind.clef(None),
         voices: vec![voice],
         simile: None,
+        bar_color: None,
+        bar_fill: None,
     }
 }
 
@@ -1155,6 +1156,8 @@ fn slices(
             clef,
             voices: vec![voice],
             simile: None,
+            bar_color: None,
+            bar_fill: None,
         });
     }
     out
