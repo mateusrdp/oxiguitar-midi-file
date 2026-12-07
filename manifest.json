@@ -2,11 +2,12 @@
   "interface": "3.0",
   "id": "oxiguitar.midi-file",
   "name": "MIDI files",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Reads and writes Standard MIDI Files (.mid, .midi, .kar) and reads RIFF MIDI files (.rmi).",
   "authors": ["Mateus Rocha de Paula", "The OxiGuitar contributors"],
   "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/mateusrdp/oxiguitar-midi-file",
+  "manual": "https://mateusrdp.github.io/oxiguitar-midi-file/",
   "formats": [
     {
       "id": "mid",
