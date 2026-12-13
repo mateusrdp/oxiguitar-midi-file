@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "algorithm": "louvain",
-  "totalFiles": 49,
+  "totalFiles": 48,
   "totalBatches": 5,
   "exportsByPath": {
     "fixtures/oxiguitar-test.mid": [],
@@ -100,7 +100,7 @@
         {
           "path": ".github/workflows/ci.yml",
           "language": "yaml",
-          "sizeLines": 188,
+          "sizeLines": 174,
           "fileCategory": "infra"
         },
         {
@@ -143,7 +143,7 @@
         {
           "path": "CHANGELOG.md",
           "language": "markdown",
-          "sizeLines": 51,
+          "sizeLines": 77,
           "fileCategory": "docs"
         },
         {
@@ -155,13 +155,13 @@
         {
           "path": "CONTRIBUTING.md",
           "language": "markdown",
-          "sizeLines": 46,
+          "sizeLines": 24,
           "fileCategory": "docs"
         },
         {
           "path": "Cargo.toml",
           "language": "toml",
-          "sizeLines": 70,
+          "sizeLines": 69,
           "fileCategory": "config"
         },
         {
@@ -191,7 +191,7 @@
         {
           "path": "manifest.json",
           "language": "json",
-          "sizeLines": 34,
+          "sizeLines": 35,
           "fileCategory": "config"
         },
         {
@@ -327,7 +327,7 @@
         {
           "path": ".github/pull_request_template.md",
           "language": "markdown",
-          "sizeLines": 15,
+          "sizeLines": 14,
           "fileCategory": "docs"
         },
         {
@@ -367,12 +367,6 @@
           "fileCategory": "script"
         },
         {
-          "path": "scripts/check-dco.sh",
-          "language": "shell",
-          "sizeLines": 70,
-          "fileCategory": "script"
-        },
-        {
           "path": "scripts/test-all.py",
           "language": "python",
           "sizeLines": 1393,
@@ -387,7 +381,7 @@
         {
           "path": "src/lib.rs",
           "language": "rust",
-          "sizeLines": 99,
+          "sizeLines": 97,
           "fileCategory": "code"
         },
         {
@@ -399,7 +393,7 @@
         {
           "path": "src/read.rs",
           "language": "rust",
-          "sizeLines": 1263,
+          "sizeLines": 1266,
           "fileCategory": "code"
         },
         {
@@ -460,7 +454,6 @@
         "fuzz/fuzz_targets/read.rs": [],
         "fuzz/fuzz_targets/write.rs": [],
         "scripts/apt-install.sh": [],
-        "scripts/check-dco.sh": [],
         "scripts/test-all.py": [],
         "src/instruments.rs": [],
         "src/lib.rs": [],
