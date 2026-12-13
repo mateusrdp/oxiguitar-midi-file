@@ -1,6 +1,6 @@
 {
   "scriptCompleted": true,
-  "contentDigest": "96004ab6fcd37d92218cbf50bf68c8bde8524f4c6592356455ccf525e8a3cfed",
+  "contentDigest": "632ec949c7c64ee92d31de68438fa8519a4cb6f87de9ec9a3a53f59250c6db71",
   "files": [
     {
       "path": ".github/dependabot.yml",
@@ -11,13 +11,13 @@
     {
       "path": ".github/pull_request_template.md",
       "language": "markdown",
-      "sizeLines": 15,
+      "sizeLines": 14,
       "fileCategory": "docs"
     },
     {
       "path": ".github/workflows/ci.yml",
       "language": "yaml",
-      "sizeLines": 188,
+      "sizeLines": 174,
       "fileCategory": "infra"
     },
     {
@@ -47,7 +47,7 @@
     {
       "path": "CHANGELOG.md",
       "language": "markdown",
-      "sizeLines": 51,
+      "sizeLines": 77,
       "fileCategory": "docs"
     },
     {
@@ -59,13 +59,13 @@
     {
       "path": "CONTRIBUTING.md",
       "language": "markdown",
-      "sizeLines": 46,
+      "sizeLines": 24,
       "fileCategory": "docs"
     },
     {
       "path": "Cargo.toml",
       "language": "toml",
-      "sizeLines": 70,
+      "sizeLines": 69,
       "fileCategory": "config"
     },
     {
@@ -197,7 +197,7 @@
     {
       "path": "manifest.json",
       "language": "json",
-      "sizeLines": 34,
+      "sizeLines": 35,
       "fileCategory": "config"
     },
     {
@@ -210,12 +210,6 @@
       "path": "scripts/apt-install.sh",
       "language": "shell",
       "sizeLines": 140,
-      "fileCategory": "script"
-    },
-    {
-      "path": "scripts/check-dco.sh",
-      "language": "shell",
-      "sizeLines": 70,
       "fileCategory": "script"
     },
     {
@@ -233,7 +227,7 @@
     {
       "path": "src/lib.rs",
       "language": "rust",
-      "sizeLines": 99,
+      "sizeLines": 97,
       "fileCategory": "code"
     },
     {
@@ -245,7 +239,7 @@
     {
       "path": "src/read.rs",
       "language": "rust",
-      "sizeLines": 1263,
+      "sizeLines": 1266,
       "fileCategory": "code"
     },
     {
@@ -297,24 +291,24 @@
       "fileCategory": "code"
     }
   ],
-  "totalFiles": 49,
+  "totalFiles": 48,
   "filteredByIgnore": 0,
   "estimatedComplexity": "moderate",
   "failures": [],
   "stats": {
-    "filesScanned": 49,
+    "filesScanned": 48,
     "byCategory": {
       "config": 9,
       "docs": 16,
       "infra": 5,
-      "script": 4,
+      "script": 3,
       "code": 15
     },
     "byLanguage": {
       "yaml": 6,
       "markdown": 16,
       "toml": 6,
-      "shell": 4,
+      "shell": 3,
       "mid": 1,
       "rust": 13,
       "json": 2,
