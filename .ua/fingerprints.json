@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "4fbbd4a24e1d769080559d0be7947fce2715217e",
-  "generatedAt": "2026-12-12T14:08:49.897Z",
+  "gitCommitHash": "2e43525b37107bb1b7bd7147c5a306373763bbe0",
+  "generatedAt": "2026-12-14T13:03:48.401Z",
   "files": {
     ".github/dependabot.yml": {
       "filePath": ".github/dependabot.yml",
@@ -75,12 +75,12 @@
     },
     "CHANGELOG.md": {
       "filePath": "CHANGELOG.md",
-      "contentHash": "07712f7dbb6aaf0a0517ea4f3a8ea63ac8a1ede7ce15e0bff1041a213d504b83",
+      "contentHash": "ff9d95bacb8a994e4943c5bab280169234a511548b8e75ae30f462b62823a8fa",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 78,
+      "totalLines": 79,
       "hasStructuralAnalysis": false
     },
     "CLAUDE.md": {
