@@ -1,6 +1,5 @@
 {
-  "scriptCompleted": true,
-  "contentDigest": "632ec949c7c64ee92d31de68438fa8519a4cb6f87de9ec9a3a53f59250c6db71",
+  "contentDigest": "d294f952cf67a7f12fd484f9ab720b22a4a8c0594dd566b8a23b9d6c8be78794",
   "files": [
     {
       "path": ".github/dependabot.yml",
@@ -47,7 +46,7 @@
     {
       "path": "CHANGELOG.md",
       "language": "markdown",
-      "sizeLines": 77,
+      "sizeLines": 78,
       "fileCategory": "docs"
     },
     {
@@ -295,24 +294,73 @@
   "filteredByIgnore": 0,
   "estimatedComplexity": "moderate",
   "failures": [],
-  "stats": {
-    "filesScanned": 48,
-    "byCategory": {
-      "config": 9,
-      "docs": 16,
-      "infra": 5,
-      "script": 3,
-      "code": 15
-    },
-    "byLanguage": {
-      "yaml": 6,
-      "markdown": 16,
-      "toml": 6,
-      "shell": 3,
-      "mid": 1,
-      "rust": 13,
-      "json": 2,
-      "python": 1
-    }
-  }
+  "importMap": {
+    ".github/dependabot.yml": [],
+    ".github/pull_request_template.md": [],
+    ".github/workflows/ci.yml": [],
+    ".github/workflows/docs.yml": [],
+    ".github/workflows/fuzz.yml": [],
+    ".github/workflows/publish.yml": [],
+    ".github/workflows/release.yml": [],
+    "CHANGELOG.md": [],
+    "CLAUDE.md": [],
+    "CONTRIBUTING.md": [],
+    "Cargo.toml": [],
+    "README.md": [],
+    "build-oxp.sh": [],
+    "clippy.toml": [],
+    "deny.toml": [],
+    "docs/design.md": [],
+    "docs/manual/book.toml": [],
+    "docs/manual/src/README.md": [],
+    "docs/manual/src/SUMMARY.md": [],
+    "docs/manual/src/credits.md": [],
+    "docs/manual/src/features.md": [],
+    "docs/manual/src/how-it-works.md": [],
+    "docs/manual/src/install.md": [],
+    "docs/manual/src/requirements.md": [],
+    "docs/manual/src/testing.md": [],
+    "docs/manual/src/use-cases.md": [],
+    "fixtures/oxiguitar-test.mid": [],
+    "fuzz/Cargo.toml": [],
+    "fuzz/README.md": [],
+    "fuzz/fuzz_targets/read.rs": [],
+    "fuzz/fuzz_targets/write.rs": [],
+    "fuzz/seeds.sh": [],
+    "manifest.json": [],
+    "rustfmt.toml": [],
+    "scripts/apt-install.sh": [],
+    "scripts/test-all.py": [],
+    "src/instruments.rs": [],
+    "src/lib.rs": [
+      "src/instruments.rs",
+      "src/log.rs",
+      "src/read.rs",
+      "src/text.rs",
+      "src/time.rs",
+      "src/write.rs"
+    ],
+    "src/log.rs": [],
+    "src/read.rs": [
+      "src/instruments.rs",
+      "src/log.rs",
+      "src/text.rs"
+    ],
+    "src/text.rs": [],
+    "src/time.rs": [],
+    "src/write.rs": [
+      "src/log.rs"
+    ],
+    "tests/contract.rs": [],
+    "tests/corpus.rs": [
+      "tests/corpus.rs"
+    ],
+    "tests/read_write.rs": [],
+    "tests/suite.json": [],
+    "tests/support/corpus.rs": []
+  },
+  "name": "oxiguitar-midi-file",
+  "description": "No description available",
+  "languages": [],
+  "frameworks": []
 }
