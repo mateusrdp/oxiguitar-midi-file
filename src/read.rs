@@ -642,14 +642,12 @@ impl Builder {
             info.title = first.name.clone();
         }
         // A karaoke file's headers: titles first, then the rest.
-        let karaoke: Vec<String> = self
+        let mut karaoke = self
             .file_tracks
             .iter()
             .flat_map(|t| t.karaoke.iter())
             .filter_map(|k| k.strip_prefix("@T").map(str::trim).map(str::to_owned))
-            .filter(|k| !k.is_empty())
-            .collect();
-        let mut karaoke = karaoke.into_iter();
+            .filter(|k| !k.is_empty());
         if let Some(t) = karaoke.next() {
             info.title = t;
         }
