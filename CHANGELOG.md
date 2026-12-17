@@ -12,6 +12,7 @@ the release notes.
 
 - **OxiGuitar's SDK v0.29.3** (from v0.29.0), and the manifest asks for plugin interface 3.3 (from 3.0). The README and the manual's Requirements say OxiGuitar 0.29 or later, without the notes on what older releases of the plugin needed; the Cargo.toml comments no longer tell the SDK's history. Dependencies updated in Cargo.lock.
 - Screenshots retaken in the dark theme, with the current window: the README's test song and the manual's Plugins dialog.
+- Fewer needless copies: clones the compiler doesn't need, and conversions that only cloned, are gone; a karaoke file's title and artist are read straight from the tracks, with no list built for them.
 
 ### Security
 
