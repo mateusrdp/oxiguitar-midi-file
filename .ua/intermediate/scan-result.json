@@ -1,6 +1,5 @@
 {
-  "scriptCompleted": true,
-  "contentDigest": "96004ab6fcd37d92218cbf50bf68c8bde8524f4c6592356455ccf525e8a3cfed",
+  "contentDigest": "d294f952cf67a7f12fd484f9ab720b22a4a8c0594dd566b8a23b9d6c8be78794",
   "files": [
     {
       "path": ".github/dependabot.yml",
@@ -11,13 +10,13 @@
     {
       "path": ".github/pull_request_template.md",
       "language": "markdown",
-      "sizeLines": 15,
+      "sizeLines": 14,
       "fileCategory": "docs"
     },
     {
       "path": ".github/workflows/ci.yml",
       "language": "yaml",
-      "sizeLines": 188,
+      "sizeLines": 174,
       "fileCategory": "infra"
     },
     {
@@ -47,7 +46,7 @@
     {
       "path": "CHANGELOG.md",
       "language": "markdown",
-      "sizeLines": 51,
+      "sizeLines": 78,
       "fileCategory": "docs"
     },
     {
@@ -59,13 +58,13 @@
     {
       "path": "CONTRIBUTING.md",
       "language": "markdown",
-      "sizeLines": 46,
+      "sizeLines": 24,
       "fileCategory": "docs"
     },
     {
       "path": "Cargo.toml",
       "language": "toml",
-      "sizeLines": 70,
+      "sizeLines": 69,
       "fileCategory": "config"
     },
     {
@@ -197,7 +196,7 @@
     {
       "path": "manifest.json",
       "language": "json",
-      "sizeLines": 34,
+      "sizeLines": 35,
       "fileCategory": "config"
     },
     {
@@ -210,12 +209,6 @@
       "path": "scripts/apt-install.sh",
       "language": "shell",
       "sizeLines": 140,
-      "fileCategory": "script"
-    },
-    {
-      "path": "scripts/check-dco.sh",
-      "language": "shell",
-      "sizeLines": 70,
       "fileCategory": "script"
     },
     {
@@ -233,7 +226,7 @@
     {
       "path": "src/lib.rs",
       "language": "rust",
-      "sizeLines": 99,
+      "sizeLines": 97,
       "fileCategory": "code"
     },
     {
@@ -245,7 +238,7 @@
     {
       "path": "src/read.rs",
       "language": "rust",
-      "sizeLines": 1263,
+      "sizeLines": 1266,
       "fileCategory": "code"
     },
     {
@@ -297,28 +290,77 @@
       "fileCategory": "code"
     }
   ],
-  "totalFiles": 49,
+  "totalFiles": 48,
   "filteredByIgnore": 0,
   "estimatedComplexity": "moderate",
   "failures": [],
-  "stats": {
-    "filesScanned": 49,
-    "byCategory": {
-      "config": 9,
-      "docs": 16,
-      "infra": 5,
-      "script": 4,
-      "code": 15
-    },
-    "byLanguage": {
-      "yaml": 6,
-      "markdown": 16,
-      "toml": 6,
-      "shell": 4,
-      "mid": 1,
-      "rust": 13,
-      "json": 2,
-      "python": 1
-    }
-  }
+  "importMap": {
+    ".github/dependabot.yml": [],
+    ".github/pull_request_template.md": [],
+    ".github/workflows/ci.yml": [],
+    ".github/workflows/docs.yml": [],
+    ".github/workflows/fuzz.yml": [],
+    ".github/workflows/publish.yml": [],
+    ".github/workflows/release.yml": [],
+    "CHANGELOG.md": [],
+    "CLAUDE.md": [],
+    "CONTRIBUTING.md": [],
+    "Cargo.toml": [],
+    "README.md": [],
+    "build-oxp.sh": [],
+    "clippy.toml": [],
+    "deny.toml": [],
+    "docs/design.md": [],
+    "docs/manual/book.toml": [],
+    "docs/manual/src/README.md": [],
+    "docs/manual/src/SUMMARY.md": [],
+    "docs/manual/src/credits.md": [],
+    "docs/manual/src/features.md": [],
+    "docs/manual/src/how-it-works.md": [],
+    "docs/manual/src/install.md": [],
+    "docs/manual/src/requirements.md": [],
+    "docs/manual/src/testing.md": [],
+    "docs/manual/src/use-cases.md": [],
+    "fixtures/oxiguitar-test.mid": [],
+    "fuzz/Cargo.toml": [],
+    "fuzz/README.md": [],
+    "fuzz/fuzz_targets/read.rs": [],
+    "fuzz/fuzz_targets/write.rs": [],
+    "fuzz/seeds.sh": [],
+    "manifest.json": [],
+    "rustfmt.toml": [],
+    "scripts/apt-install.sh": [],
+    "scripts/test-all.py": [],
+    "src/instruments.rs": [],
+    "src/lib.rs": [
+      "src/instruments.rs",
+      "src/log.rs",
+      "src/read.rs",
+      "src/text.rs",
+      "src/time.rs",
+      "src/write.rs"
+    ],
+    "src/log.rs": [],
+    "src/read.rs": [
+      "src/instruments.rs",
+      "src/log.rs",
+      "src/text.rs"
+    ],
+    "src/text.rs": [],
+    "src/time.rs": [],
+    "src/write.rs": [
+      "src/log.rs"
+    ],
+    "tests/contract.rs": [],
+    "tests/corpus.rs": [
+      "tests/corpus.rs"
+    ],
+    "tests/read_write.rs": [],
+    "tests/suite.json": [],
+    "tests/support/corpus.rs": []
+  },
+  "name": "oxiguitar-midi-file",
+  "description": "No description available",
+  "languages": [],
+  "frameworks": []
 }

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "algorithm": "louvain",
-  "totalFiles": 49,
-  "totalBatches": 5,
+  "totalFiles": 48,
+  "totalBatches": 7,
   "exportsByPath": {
     "fixtures/oxiguitar-test.mid": [],
     "fuzz/fuzz_targets/read.rs": [],
@@ -98,9 +98,172 @@
       "batchIndex": 1,
       "files": [
         {
+          "path": "src/lib.rs",
+          "language": "rust",
+          "sizeLines": 97,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/log.rs",
+          "language": "rust",
+          "sizeLines": 71,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/time.rs",
+          "language": "rust",
+          "sizeLines": 131,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/write.rs",
+          "language": "rust",
+          "sizeLines": 868,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "src/lib.rs": [
+          "src/instruments.rs",
+          "src/log.rs",
+          "src/read.rs",
+          "src/text.rs",
+          "src/time.rs",
+          "src/write.rs"
+        ],
+        "src/log.rs": [],
+        "src/time.rs": [],
+        "src/write.rs": [
+          "src/log.rs"
+        ]
+      },
+      "neighborMap": {
+        "src/lib.rs": [
+          {
+            "path": "src/instruments.rs",
+            "batchIndex": 2,
+            "symbols": [
+              "Kind",
+              "of",
+              "tuning",
+              "shows_tablature",
+              "clef",
+              "program_name"
+            ]
+          },
+          {
+            "path": "src/read.rs",
+            "batchIndex": 2,
+            "symbols": [
+              "Imported",
+              "read"
+            ]
+          },
+          {
+            "path": "src/text.rs",
+            "batchIndex": 2,
+            "symbols": [
+              "decode"
+            ]
+          }
+        ],
+        "src/log.rs": [
+          {
+            "path": "src/read.rs",
+            "batchIndex": 2,
+            "symbols": [
+              "Imported",
+              "read"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 2,
+      "files": [
+        {
+          "path": "src/instruments.rs",
+          "language": "rust",
+          "sizeLines": 245,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/read.rs",
+          "language": "rust",
+          "sizeLines": 1266,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/text.rs",
+          "language": "rust",
+          "sizeLines": 32,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "src/instruments.rs": [],
+        "src/read.rs": [
+          "src/instruments.rs",
+          "src/log.rs",
+          "src/text.rs"
+        ],
+        "src/text.rs": []
+      },
+      "neighborMap": {
+        "src/instruments.rs": [
+          {
+            "path": "src/lib.rs",
+            "batchIndex": 1,
+            "symbols": [
+              "read",
+              "write",
+              "MidiFile"
+            ]
+          }
+        ],
+        "src/read.rs": [
+          {
+            "path": "src/log.rs",
+            "batchIndex": 1,
+            "symbols": [
+              "Log",
+              "lost",
+              "note",
+              "into_entries",
+              "place"
+            ]
+          },
+          {
+            "path": "src/lib.rs",
+            "batchIndex": 1,
+            "symbols": [
+              "read",
+              "write",
+              "MidiFile"
+            ]
+          }
+        ],
+        "src/text.rs": [
+          {
+            "path": "src/lib.rs",
+            "batchIndex": 1,
+            "symbols": [
+              "read",
+              "write",
+              "MidiFile"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 3,
+      "files": [
+        {
           "path": ".github/workflows/ci.yml",
           "language": "yaml",
-          "sizeLines": 188,
+          "sizeLines": 174,
           "fileCategory": "infra"
         },
         {
@@ -138,12 +301,12 @@
       "neighborMap": {}
     },
     {
-      "batchIndex": 2,
+      "batchIndex": 4,
       "files": [
         {
           "path": "CHANGELOG.md",
           "language": "markdown",
-          "sizeLines": 51,
+          "sizeLines": 78,
           "fileCategory": "docs"
         },
         {
@@ -155,13 +318,13 @@
         {
           "path": "CONTRIBUTING.md",
           "language": "markdown",
-          "sizeLines": 46,
+          "sizeLines": 24,
           "fileCategory": "docs"
         },
         {
           "path": "Cargo.toml",
           "language": "toml",
-          "sizeLines": 70,
+          "sizeLines": 69,
           "fileCategory": "config"
         },
         {
@@ -191,7 +354,7 @@
         {
           "path": "manifest.json",
           "language": "json",
-          "sizeLines": 34,
+          "sizeLines": 35,
           "fileCategory": "config"
         },
         {
@@ -216,7 +379,7 @@
       "neighborMap": {}
     },
     {
-      "batchIndex": 3,
+      "batchIndex": 5,
       "files": [
         {
           "path": "docs/manual/src/README.md",
@@ -287,7 +450,7 @@
       "neighborMap": {}
     },
     {
-      "batchIndex": 4,
+      "batchIndex": 6,
       "files": [
         {
           "path": "fuzz/Cargo.toml",
@@ -316,7 +479,7 @@
       "neighborMap": {}
     },
     {
-      "batchIndex": 5,
+      "batchIndex": 7,
       "files": [
         {
           "path": ".github/dependabot.yml",
@@ -327,7 +490,7 @@
         {
           "path": ".github/pull_request_template.md",
           "language": "markdown",
-          "sizeLines": 15,
+          "sizeLines": 14,
           "fileCategory": "docs"
         },
         {
@@ -367,57 +530,9 @@
           "fileCategory": "script"
         },
         {
-          "path": "scripts/check-dco.sh",
-          "language": "shell",
-          "sizeLines": 70,
-          "fileCategory": "script"
-        },
-        {
           "path": "scripts/test-all.py",
           "language": "python",
           "sizeLines": 1393,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/instruments.rs",
-          "language": "rust",
-          "sizeLines": 245,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/lib.rs",
-          "language": "rust",
-          "sizeLines": 99,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/log.rs",
-          "language": "rust",
-          "sizeLines": 71,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/read.rs",
-          "language": "rust",
-          "sizeLines": 1263,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/text.rs",
-          "language": "rust",
-          "sizeLines": 32,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/time.rs",
-          "language": "rust",
-          "sizeLines": 131,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/write.rs",
-          "language": "rust",
-          "sizeLines": 868,
           "fileCategory": "code"
         },
         {
@@ -460,17 +575,11 @@
         "fuzz/fuzz_targets/read.rs": [],
         "fuzz/fuzz_targets/write.rs": [],
         "scripts/apt-install.sh": [],
-        "scripts/check-dco.sh": [],
         "scripts/test-all.py": [],
-        "src/instruments.rs": [],
-        "src/lib.rs": [],
-        "src/log.rs": [],
-        "src/read.rs": [],
-        "src/text.rs": [],
-        "src/time.rs": [],
-        "src/write.rs": [],
         "tests/contract.rs": [],
-        "tests/corpus.rs": [],
+        "tests/corpus.rs": [
+          "tests/corpus.rs"
+        ],
         "tests/read_write.rs": [],
         "tests/suite.json": [],
         "tests/support/corpus.rs": []

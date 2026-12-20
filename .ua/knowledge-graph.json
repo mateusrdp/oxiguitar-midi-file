@@ -2,821 +2,2932 @@
   "version": "1.0.0",
   "project": {
     "name": "oxiguitar-midi-file",
-    "description": "oxiguitar-midi-file plugin for OxiGuitar",
     "languages": [
       "json",
+      "markdown",
+      "mid",
+      "python",
       "rust",
-      "toml"
+      "shell",
+      "toml",
+      "yaml"
     ],
     "frameworks": [],
-    "analyzedAt": "2026-11-26T22:00:00.000Z",
-    "analyzedCommit": "18b7be223d86d82ad0d24c3957e4e15f8cdd1f24"
+    "description": "OxiGuitar's MIDI file format plugin (midi-file.oxp, id oxiguitar.midi-file): it reads and writes Standard MIDI Files — .mid, .midi, karaoke .kar, and RIFF MIDI .rmi — recognised by their contents (MThd, or RMID in a RIFF header), never by the extension. Not to be confused with oxiguitar-midi, the plugin that plays sound sets. Reading turns the times notes were played into notation: each channel a track, the bars from the time signatures, and every note quantised onto the grid that fits it best, cut into one voice with ties. Writing doesn't copy the score, it takes the timeline OxiGuitar plays — repeats played out, notes at the times and velocities OxiGuitar plays them, bends and effects as pitch bend and channel events — and saves it as format 1. The bytes are parsed and written by the midly library, used as published, with its gaps fixed in the plugin's own code; it uploads and downloads nothing.",
+    "analyzedAt": "2026-12-14T13:03:48.388Z",
+    "gitCommitHash": "2e43525b37107bb1b7bd7147c5a306373763bbe0"
   },
   "nodes": [
     {
-      "id": "file:.github/workflows/ci.yml",
+      "id": "pipeline:.github/workflows/ci.yml",
+      "name": "ci.yml",
       "type": "pipeline",
-      "name": "CI",
-      "summary": "Build and test",
+      "filePath": ".github/workflows/ci.yml",
+      "summary": "CI: a rust job detects Cargo.toml, then formatting (cargo fmt --all --check), lint (clippy and cargo doc on MSRV 1.99, warnings denied, after scripts/apt-install.sh with the empty APT_PACKAGES list — the crate needs no system libraries), a six-system test matrix — Linux x86_64 stable and MSRV, Linux ARM64, Windows x86_64 and ARM64, macOS; each runs cargo test, then checks the manual's Features page with scripts/test-all.py --features-only — and cargo-deny over all features. ci-success sums the jobs up; skipped jobs (no Rust present) count as passing.",
       "tags": [
-        "ci"
+        "ci",
+        "github-actions",
+        "testing",
+        "linting"
       ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/ci.yml"
+      "complexity": "complex"
     },
     {
-      "id": "file:.github/workflows/docs.yml",
+      "id": "pipeline:.github/workflows/docs.yml",
+      "name": "docs.yml",
       "type": "pipeline",
-      "name": "Docs",
-      "summary": "Documentation build",
+      "filePath": ".github/workflows/docs.yml",
+      "summary": "Builds the mdBook manual in docs/manual with the pinned mdBook release and publishes it to GitHub Pages, failing the run on any WARN or ERROR in the build log; the manual's source is docs/manual/src, its configuration docs/manual/book.toml.",
       "tags": [
-        "ci"
+        "ci",
+        "github-actions",
+        "documentation",
+        "mdbook"
       ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/docs.yml"
+      "complexity": "moderate"
     },
     {
-      "id": "file:.github/workflows/publish.yml",
+      "id": "pipeline:.github/workflows/fuzz.yml",
+      "name": "fuzz.yml",
       "type": "pipeline",
-      "name": "Publish",
-      "summary": "Publish artifacts",
+      "filePath": ".github/workflows/fuzz.yml",
+      "summary": "Fuzzes the reader and the writer (fuzz/README.md): four minutes each on a pull request that touches src/**, fuzz/**, fixtures/**, Cargo.lock or the workflow itself, as long as asked when started by hand (a minutes input, at most 340). Installs cargo-fuzz on nightly Rust, seeds both targets with fuzz/seeds.sh (the repository's own fixtures), runs each target under cargo-fuzz with an RSS and timeout limit, and uploads the crash artifacts it finds.",
       "tags": [
-        "ci"
+        "ci",
+        "github-actions",
+        "fuzzing",
+        "testing"
       ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/publish.yml"
+      "complexity": "moderate"
     },
     {
-      "id": "file:.github/workflows/release.yml",
+      "id": "pipeline:.github/workflows/publish.yml",
+      "name": "publish.yml",
       "type": "pipeline",
-      "name": "Release",
-      "summary": "Create releases",
+      "filePath": ".github/workflows/publish.yml",
+      "summary": "Tells the package repositories when the maintainer publishes a release (#165): oxiguitar-packages' reusable workflow plugin-publish.yml checks the release holds every file and sum, then sends the event to the package repositories. Needs the secret PACKAGES_TOKEN; without it nothing is sent and the run says so. The plugin is not submitted to winget (no third parties for now). Started by publishing release.yml's draft, or by hand with a tag.",
       "tags": [
-        "ci"
+        "ci",
+        "github-actions",
+        "release",
+        "packaging"
       ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/release.yml"
+      "complexity": "simple"
     },
     {
-      "id": "file:README.md",
-      "type": "document",
-      "name": "README",
-      "summary": "midi-file plugin overview",
+      "id": "pipeline:.github/workflows/release.yml",
+      "name": "release.yml",
+      "type": "pipeline",
+      "filePath": ".github/workflows/release.yml",
+      "summary": "Test builds and releases (#165, #223): oxiguitar-packages' reusable workflow plugin-release.yml runs build-oxp.sh on Linux (x86_64, ARM64), Windows (x86_64, ARM64) and macOS, and makes from the plugin file a zip per target, a .deb and an .rpm (oxiguitar-midi-file), a per-user Windows installer, a macOS .pkg and SHA256SUMS. On a pull request and on pushes to develop or main nothing is released: the files stay under the run for 14 days with a ~dev version — the test builds. On a pushed v* tag (only the maintainer makes them, with the Release button in oxiguitar-packages) a draft release holds all of it; publishing the draft starts publish.yml. ci.yml has already run the tests, so the workflow sets test: false.",
       "tags": [
-        "docs"
+        "ci",
+        "github-actions",
+        "release",
+        "packaging"
       ],
-      "complexity": "simple",
-      "filePath": "README.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:CHANGELOG.md",
-      "type": "document",
-      "name": "CHANGELOG",
-      "summary": "Version history",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "CHANGELOG.md"
-    },
-    {
-      "id": "file:CONTRIBUTING.md",
-      "type": "document",
-      "name": "CONTRIBUTING",
-      "summary": "Contributor guidelines",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "CONTRIBUTING.md"
-    },
-    {
-      "id": "file:Cargo.toml",
-      "type": "config",
+      "id": "config:Cargo.toml",
       "name": "Cargo.toml",
-      "summary": "Dependencies",
+      "type": "config",
+      "filePath": "Cargo.toml",
+      "summary": "The crate manifest: oxiguitar-midi-file-plugin, version 0.4.1, edition 2024, rust-version 1.99, GPL-3.0-or-later, publish = false (nothing goes on crates.io). An ordinary lib for tests and midi-file.oxp when built with --features oxp --crate-type cdylib (build-oxp.sh). Dependencies by git tag v0.29.0 of mateusrdp/oxiguitar — oxiguitar-plugin (interface 3.0), oxiguitar-model (with wire) and oxiguitar-play (the timeline the writer saves); midly 0.5.3 (std only, no default features) parses and writes the files. Dev: oxiguitar-plugin-test (the contract suite) and serde_json. Lints deny unsafe (export_plugin! allows it on the two attributes it generates), warn on missing docs; the release profile is thin LTO, one codegen unit, stripped, keeping panic = unwind so a panic withdraws the plugin instead of closing OxiGuitar. The workspace excludes fuzz/ (its own workspace). Note: the comment above the dependencies still says \"Now at v0.25.0\" while the tag is v0.29.0 (stale, finding #16 pattern).",
       "tags": [
-        "config"
+        "rust",
+        "config",
+        "cargo",
+        "dependencies"
       ],
-      "complexity": "simple",
-      "filePath": "Cargo.toml"
+      "complexity": "moderate"
     },
     {
-      "id": "file:clippy.toml",
-      "type": "config",
+      "id": "config:clippy.toml",
       "name": "clippy.toml",
-      "summary": "Clippy config",
+      "type": "config",
+      "filePath": "clippy.toml",
+      "summary": "Clippy's configuration: msrv 1.99 (matching rust-version), and unwrap, expect, panic and indexing/slicing allowed in tests — the strict lints apply to the shipped code only.",
       "tags": [
-        "config"
+        "config",
+        "rust",
+        "linting",
+        "clippy"
       ],
-      "complexity": "simple",
-      "filePath": "clippy.toml"
+      "complexity": "simple"
     },
     {
-      "id": "file:deny.toml",
-      "type": "config",
+      "id": "config:deny.toml",
       "name": "deny.toml",
-      "summary": "Cargo deny",
+      "type": "config",
+      "filePath": "deny.toml",
+      "summary": "cargo-deny's configuration: CI fails on any dependency whose licence is not listed (every licence listed is GPL-3.0 compatible), on known security advisories, and on crates from unknown sources. The graph covers all features over the six shipped targets, so dependencies no build compiles (such as libfuzzer-sys under cfg(fuzzing)) are not counted.",
       "tags": [
-        "config"
+        "config",
+        "licence",
+        "security",
+        "cargo-deny"
       ],
-      "complexity": "simple",
-      "filePath": "deny.toml"
+      "complexity": "simple"
     },
     {
-      "id": "file:rustfmt.toml",
-      "type": "config",
-      "name": "rustfmt.toml",
-      "summary": "Rustfmt config",
-      "tags": [
-        "config"
-      ],
-      "complexity": "simple",
-      "filePath": "rustfmt.toml"
-    },
-    {
-      "id": "file:manifest.json",
-      "type": "config",
+      "id": "config:manifest.json",
       "name": "manifest.json",
-      "summary": "Plugin manifest",
+      "type": "config",
+      "filePath": "manifest.json",
+      "summary": "The plugin manifest inside the .oxp file: interface 3.0, id oxiguitar.midi-file, name \"MIDI files\", version 0.4.1, GPL-3.0-or-later, and the manual key (0.4.1, #22) giving the manual's address where OxiGuitar's AI assistant reads how to use the plugin. It declares the two formats: mid (MIDI file, .mid/.midi/.kar, read and write, recognised by the signature 4d546864 — MThd — at the start) and rmi (RIFF MIDI file, .rmi, read only, recognised by RMID at byte 8). The host recognises the files from these signatures without loading the plugin.",
       "tags": [
-        "config"
+        "config",
+        "plugin",
+        "manifest",
+        "formats"
       ],
-      "complexity": "simple",
-      "filePath": "manifest.json"
+      "complexity": "simple"
+    },
+    {
+      "id": "config:rustfmt.toml",
+      "name": "rustfmt.toml",
+      "type": "config",
+      "filePath": "rustfmt.toml",
+      "summary": "rustfmt's configuration: edition 2024, max_width 100, field-init shorthand.",
+      "tags": [
+        "config",
+        "rust",
+        "formatting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CLAUDE.md",
+      "name": "CLAUDE.md",
+      "type": "document",
+      "filePath": "CLAUDE.md",
+      "summary": "The agent's standing rules for this repository: read claude/START-HERE.md first (the project's source of truth, not this file); libraries exactly as published (no forks, patches or vendored copies); never commit the corpus; no telemetry, uploads or downloads by the app; no emojis; no commit trailers and no sign-off; keep README.md current; the maintainer merges and tags; stack PRs; open PRs with the REST API; locally only rustc 1.97 (lower rust-version for nested builds, restore 1.99 after); check test runs by exit code and FAILED lines; never rewrite a pushed branch unasked; every feature comes with tests and a row on docs/manual/src/features.md in the same PR, corpus tests use tests/support/corpus.rs, and scripts/test-all.py is the same file in every repository. Then this repository's own facts: develop and main branches, nothing on crates.io ever, the SDK is a git dependency on a tag, Rust 1.99.",
+      "tags": [
+        "documentation",
+        "agent",
+        "rules"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CONTRIBUTING.md",
+      "name": "CONTRIBUTING.md",
+      "type": "document",
+      "filePath": "CONTRIBUTING.md",
+      "summary": "How to contribute: pull requests are welcome and the maintainer reviews them; the repository follows OxiGuitar's contributing guide (code standards, file headers, test files, design principles). develop is where work lands (branch from it, PR against it), main holds released work (only the maintainer merges and tags), feature branches are squash-merged into develop and develop into main with a merge commit; CI must be green (ci-success sums every job). Every feature has tests and a row on the manual's Features page in the same PR; run scripts/test-all.py --corpus DIR before opening one. Contributors keep the copyright on what they contribute.",
+      "tags": [
+        "documentation",
+        "contributing",
+        "process"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.md",
+      "name": "README.md",
+      "type": "document",
+      "filePath": "README.md",
+      "summary": "The plugin's face: what it is (a MIDI file format plugin, not the sound plugin — oxiguitar-midi plays sound sets), what it reads (.mid, .midi, karaoke .kar, RIFF .rmi recognised by MThd/RMID, never by extension) and writes (.mid), how opening quantises a performance onto a grid and how saving writes what OxiGuitar plays, what the import log and the loss warnings are for, the picture of fixtures/oxiguitar-test.mid read back, the manual's address, install from releases, how to build and test (cargo test, build-oxp.sh, scripts/test-all.py --corpus), what is where in src/, the release flow through oxiguitar-packages, and the credits (midly, Unlicense; the quantiser is the plugin's own).",
+      "tags": [
+        "documentation",
+        "readme",
+        "overview"
+      ],
+      "complexity": "moderate"
     },
     {
       "id": "file:build-oxp.sh",
-      "type": "script",
       "name": "build-oxp.sh",
-      "summary": "Build script",
+      "type": "file",
+      "filePath": "build-oxp.sh",
+      "summary": "Builds the plugin's release file for the system it runs on: dist/midi-file-VERSION-SYSTEM-ARCH.oxp, named the way OxiGuitar's plugins are (docs/plugins/template in the core repository). It packs the cdylib built with --features oxp into an uncompressed tar archive holding manifest.json first and the library second as plugin.so, plugin.dll or plugin.dylib; on macOS it builds both processors and joins them into one universal file (needs both Rust targets), on Windows it runs from Git Bash. .github/workflows/release.yml runs it on each system; oxiguitar-plugin-test builds the same file for the contract suite.",
       "tags": [
-        "script"
+        "shell",
+        "build",
+        "packaging",
+        "oxp"
       ],
-      "complexity": "simple",
-      "filePath": "build-oxp.sh"
+      "complexity": "moderate"
     },
     {
-      "id": "file:CLAUDE.md",
+      "id": "document:docs/manual/src/README.md",
+      "name": "README.md",
       "type": "document",
-      "name": "CLAUDE",
-      "summary": "Dev guidelines",
+      "filePath": "docs/manual/src/README.md",
+      "summary": "The manual's overview: what the plugin is for (opening and saving Standard MIDI Files), what it reads (.mid, .midi, .kar, .rmi) and writes (.mid), and that it only handles files — the MIDI sound plugin is the one that plays. It explains what a MIDI file is (a recording of when notes were played, not a score: no bars, note values, strings or frets), so opening one means transcribing it: quantising (a grid per beat, the simplest grid that fits, a slightly late sixteenth stays a sixteenth), note values from where notes start and end, and strings and frets OxiGuitar works out as the file opens — with the quantise figure (images/quantise.svg). Saving writes what OxiGuitar would play; what a MIDI file can't hold is lost and OxiGuitar says so.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "overview"
       ],
-      "complexity": "simple",
-      "filePath": "CLAUDE.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/SUMMARY.md",
-      "type": "document",
+      "id": "document:docs/manual/src/SUMMARY.md",
       "name": "SUMMARY.md",
-      "summary": "Table of contents",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/SUMMARY.md"
-    },
-    {
-      "id": "file:docs/manual/src/README.md",
       "type": "document",
-      "name": "README",
-      "summary": "Manual intro",
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "summary": "The mdBook's table of contents: the overview (README), then how to use it (use-cases), architecture and strategy (how-it-works), requirements and assumptions (requirements), installing (install), features and their tests (features), testing (testing) and credits (credits).",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "mdbook",
+        "table-of-contents"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/README.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/features.md",
+      "id": "document:docs/manual/src/credits.md",
+      "name": "credits.md",
       "type": "document",
-      "name": "Features",
-      "summary": "Feature list",
+      "filePath": "docs/manual/src/credits.md",
+      "summary": "Credits: the code the plugin is built on — OxiGuitar's plugin SDK, score model and player (oxiguitar-plugin, oxiguitar-model, oxiguitar-play, and oxiguitar-plugin-test for the tests; MIT OR Apache-2.0 for the interface and SDK, GPL-3.0-or-later for the model and player), midly by negamartin (Unlicense, the bytes), serde_json (tests only, MIT OR Apache-2.0) and Rust itself. The quantiser, the lyrics, the strings and everything between the bytes and the score are the plugin's own code. Standards: Standard MIDI Files and General MIDI (the MIDI Association), RIFF MIDI (Microsoft and IBM's RIFF container), the karaoke .kar convention (Tune 1000). Tools: cargo-fuzz and libfuzzer-sys, mdBook, cargo-deny. Thanks to negamartin for midly, and to everyone who has kept MIDI files working for four decades.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "credits",
+        "licences"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/features.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/install.md",
+      "id": "document:docs/manual/src/features.md",
+      "name": "features.md",
       "type": "document",
-      "name": "Installation",
-      "summary": "Install guide",
+      "filePath": "docs/manual/src/features.md",
+      "summary": "Every feature the plugin does and the tests that check it, one row each, the test names the ones cargo test prints (a stage: is a step of scripts/test-all.py): recognising MIDI files by their contents (MThd, RMID); notes on a grid (cells, grids, lengths); bars, tempo, keys and markers (short bars, SMPTE, refusals); tracks and instruments (General MIDI guitars and basses as tablature, seven-string and five-string, channel 10 drums, velocities as dynamics); a MIDI guitar's channels as one track; lyrics and karaoke (UTF-8 or Latin-1); writing MIDI files (format 1 at 960 ticks, the tempo map, round trips); played as OxiGuitar plays it (repeats, bends as pitch curves); naming what it can't write (one entry per kind, counted); your MIDI files (every corpus file round-trips); through the newest OxiGuitar (the core's round trip); and a working plugin file (the contract). The script fails when a feature names no test, or names one that doesn't exist.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "features",
+        "testing"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/install.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/usage.md",
+      "id": "document:docs/manual/src/how-it-works.md",
+      "name": "how-it-works.md",
       "type": "document",
-      "name": "Usage",
-      "summary": "Usage guide",
+      "filePath": "docs/manual/src/how-it-works.md",
+      "summary": "Architecture and strategy: reading turns the times notes were played into notation by quantising them beat by beat; writing doesn't copy the score, it takes the timeline OxiGuitar plays. The bytes are parsed and written by the midly library, used as published, with its gaps fixed in the plugin's own code; the file type is decided from the first bytes (MThd, or RMID in the header), never the extension. docs/design.md says what is read and written and what is left out. Current limitations: bends and slides read back as plain notes, one instrument per track, the first song only of a format 2 file, at most 4096 bars, SMPTE at 120 bpm, no swing detection, no .rmi writing. Left out on purpose: the score's notation, a MIDI parser of the plugin's own, guessing from the file name. Where you can help: bends from pitch bend, swing detection, MIDI files from real players (never attached unless yours to share).",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "architecture"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/usage.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/architecture.md",
+      "id": "document:docs/manual/src/install.md",
+      "name": "install.md",
       "type": "document",
-      "name": "Architecture",
-      "summary": "Architecture overview",
+      "filePath": "docs/manual/src/install.md",
+      "summary": "Installing the plugin: from a release (a zip per system, .deb, .rpm, Flatpak, a per-user Windows setup, a macOS .pkg, SHA256SUMS — take the file that matches your system), or by copying midi-file.oxp into your plugins folder by hand (the folder per system, restarting OxiGuitar, clearing the macOS quarantine mark with xattr for self-copied files). Through the package managers: the signed GitHub Pages repository of oxiguitar-packages (apt for Debian and Ubuntu, dnf for Fedora), kept current by normal system updates; and as a Flatpak extension (Flathub's runtime first, then the oxiguitar remote), since OxiGuitar's Flatpak sandbox cannot see the system's plugin folders.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "install",
+        "packaging"
       ],
-      "complexity": "moderate",
-      "filePath": "docs/manual/src/architecture.md"
+      "complexity": "moderate"
     },
     {
-      "id": "file:docs/manual/src/testing.md",
+      "id": "document:docs/manual/src/requirements.md",
+      "name": "requirements.md",
       "type": "document",
-      "name": "Testing",
-      "summary": "Testing guide",
+      "filePath": "docs/manual/src/requirements.md",
+      "summary": "Requirements and assumptions: OxiGuitar 0.25 or later (the plugin asks for interface 3.0), Windows, macOS or Linux, and to hear a song you also need a score-playing plugin and an audio output plugin. Assumptions: a MIDI file records when notes were played, not their values, so the grid is a good guess and not a certainty — check the result; and a MIDI file can't hold everything a score can, so saving one is for playing the song elsewhere, not for keeping the score.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "requirements"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/testing.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/credits.md",
+      "id": "document:docs/manual/src/testing.md",
+      "name": "testing.md",
       "type": "document",
-      "name": "Credits",
-      "summary": "Acknowledgments",
+      "filePath": "docs/manual/src/testing.md",
+      "summary": "Testing with one command: python3 scripts/test-all.py --corpus DIR (python on Windows), needing Rust, git and Python 3.8+ and on Linux the build libraries (libasound2-dev, libpipewire-0.3-dev, libclang-dev). It runs every Rust test, then the plugin against the newest release of OxiGuitar (fetched once into a cache folder shared by every OxiGuitar repository, building oxiguitar-cli and oxiguitar-plugin-test), then every corpus file the plugin recognises through that release (recognised, read, written as .mid, read back, a second round trip changing nothing), then checks the Features page. The corpus is any folder (OXIGUITAR_CORPUS or corpus/files/); each corpus test takes the files it understands and skips the rest, files are never uploaded. What you get: summary.md, test-all.log, corpus-*.json; exit 0 passed, 1 failed, 2 could not start. When something fails: update to newest develop, look for an issue, otherwise open one named test-all: <first failing test> with the summary pasted and the log attached (read it first — it has your file names). Options: --release, --ignore-rust-version, --core DIR, --core-version, --out DIR. A new feature comes with its tests and a Features row in the same PR; a new corpus test uses tests/support/corpus.rs.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "testing"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/credits.md"
+      "complexity": "moderate"
     },
     {
-      "id": "file:docs/manual/src/contributing.md",
+      "id": "document:docs/manual/src/use-cases.md",
+      "name": "use-cases.md",
       "type": "document",
-      "name": "Contributing",
-      "summary": "Dev guidelines",
+      "filePath": "docs/manual/src/use-cases.md",
+      "summary": "How to use the plugin in OxiGuitar: check it is installed (Tools → Plugins…, with the plugins-dialog figure), open a .mid/.midi/.kar/.rmi file (File → Open…, the type decided from the file's contents, not the extension), save as MIDI (File → Save As…, with the loss warning first, the score kept in the .oxg file beside it), and read the import log in the footer when a file opens. What you can do with it: open a MIDI file as a score on a grid, open a MIDI guitar recording (one channel per string opens as one track), save a song to use in a sequencer (repeats played out, bends as pitch bend); General MIDI guitars and basses open as tablature, channel 10 as drums.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "usage"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/contributing.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:.github/dependabot.yml",
+      "id": "config:fuzz/Cargo.toml",
+      "name": "Cargo.toml",
       "type": "config",
+      "filePath": "fuzz/Cargo.toml",
+      "summary": "The fuzz crate's manifest: oxiguitar-midi-file-fuzz, version 0.4.1, edition 2024, cargo-fuzz metadata, libfuzzer-sys 0.4 and the plugin by path (..). Its own workspace, so the main one never builds libFuzzer (the main Cargo.toml excludes fuzz/). Two binaries, read and write, from fuzz_targets/read.rs and fuzz_targets/write.rs, no test, doc or bench. Run from this folder on nightly Rust (fuzz/README.md); CI runs them in .github/workflows/fuzz.yml.",
+      "tags": [
+        "config",
+        "cargo",
+        "fuzzing",
+        "fuzz"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:fuzz/README.md",
+      "name": "README.md",
+      "type": "document",
+      "filePath": "fuzz/README.md",
+      "summary": "How to fuzz: two targets run with cargo-fuzz on nightly Rust from this folder — read (any bytes as a MIDI file, plain or RIFF: an error or a score, never a panic) and write (whatever reads is written back, and reads again). Install cargo-fuzz, run ./seeds.sh, then cargo +nightly fuzz run read corpus/read with a time limit. seeds.sh copies the repository's fixtures into corpus/ (git ignored); never put files from the private test corpus there.",
+      "tags": [
+        "documentation",
+        "fuzzing",
+        "fuzz"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:fuzz/seeds.sh",
+      "name": "seeds.sh",
+      "type": "file",
+      "filePath": "fuzz/seeds.sh",
+      "summary": "Seeds both fuzz targets with the repository's own fixtures: for each of read and write, mkdir corpus/<target> and copy ../fixtures/*.mid into it (corpus/ is git ignored). .github/workflows/fuzz.yml runs it before cargo-fuzz; fuzz/README.md says to run it by hand first, and never to put files from the private test corpus there.",
+      "tags": [
+        "shell",
+        "fuzzing",
+        "testing",
+        "seeds"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:scripts/test-all.py:Cargo",
+      "type": "class",
+      "name": "Cargo",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        312,
+        469
+      ],
+      "summary": "Drives cargo for the Rust half of the run: builds every test binary with cargo test --no-run (learning which package and target each one is from the JSON compiler-artifact messages), lists the tests that would run and the ignored ones, then runs them with --no-fail-fast, parsing results, failure output and crashes as they stream.",
+      "tags": [
+        "cargo",
+        "testing",
+        "rust"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:scripts/test-all.py:Out",
+      "type": "class",
+      "name": "Out",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        69,
+        136
+      ],
+      "summary": "The terminal and the log file: every line goes to both, with colour and a redrawn progress bar on a real terminal (or a line every 30 s otherwise), a lock so streamed output from threads stays intact, and ANSI sequences turned on for Windows consoles.",
+      "tags": [
+        "output",
+        "logging",
+        "progress-bar"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/instruments.rs:Kind",
+      "name": "Kind",
+      "type": "class",
+      "filePath": "src/instruments.rs",
+      "lineRange": [
+        15,
+        24
+      ],
+      "summary": "What a part is played on, as far as its strings go: Guitar (tablature shown), Bass (tablature shown), Other (a guitar's strings, tablature hidden), Drums (channel 10, no strings).",
+      "tags": [
+        "rust",
+        "midi",
+        "instruments"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/lib.rs:MidiFile",
+      "name": "MidiFile",
+      "type": "class",
+      "filePath": "src/lib.rs",
+      "lineRange": [
+        69,
+        69
+      ],
+      "summary": "The plugin type: a unit struct implementing Plugin (start, reader for mid and rmi, writer for mid), FormatReader (read delegating to the crate's read) and FormatWriter (write delegating to the crate's write); export_plugin!(MidiFile) generates the .oxp entry point.",
+      "tags": [
+        "rust",
+        "midi",
+        "plugin"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/log.rs:Log",
+      "name": "Log",
+      "type": "class",
+      "filePath": "src/log.rs",
+      "lineRange": [
+        12,
+        14
+      ],
+      "summary": "A log being written: the entries (level, message, place, count), one per kind of loss or note, merged by add and handed out by into_entries.",
+      "tags": [
+        "rust",
+        "midi",
+        "log"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/read.rs:Imported",
+      "name": "Imported",
+      "type": "class",
+      "filePath": "src/read.rs",
+      "lineRange": [
+        52,
+        57
+      ],
+      "summary": "A score read from a file, with what the file held that it couldn't: the score and the import log (log::Log), the pair read() hands to the caller.",
+      "tags": [
+        "rust",
+        "midi",
+        "reader"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.github/dependabot.yml",
       "name": "dependabot.yml",
-      "summary": "Automated dependency updates",
-      "tags": [
-        "config"
-      ],
-      "complexity": "simple",
-      "filePath": ".github/dependabot.yml"
-    },
-    {
-      "id": "file:.github/pull_request_template.md",
-      "type": "docs",
-      "name": "PR template",
-      "summary": "PR checklist",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": ".github/pull_request_template.md"
-    },
-    {
-      "id": "file:docs/manual/book.toml",
       "type": "config",
+      "filePath": ".github/dependabot.yml",
+      "summary": "Weekly version updates as pull requests into develop: the Rust crates (cargo) and the workflows' actions (github-actions), at most five open pull requests each. The oxiguitar-* dependencies are left alone on purpose — they come from a git tag of OxiGuitar's repository, moved by hand with each OxiGuitar release, and Dependabot reads the tag against the crates' own versions, proposes other tags and fails to resolve them.",
+      "tags": [
+        "config",
+        "dependabot",
+        "dependencies",
+        "github-actions"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:docs/manual/book.toml",
       "name": "book.toml",
-      "summary": "mdBook config",
+      "type": "config",
+      "filePath": "docs/manual/book.toml",
+      "summary": "The mdBook manual's configuration: title \"MIDI file plugin manual\", src under src/, the light theme with navy dark and no section labels, HTML search on, the git-repository and edit URLs pointing at this repository's develop branch. Built locally with mdbook build docs/manual (the pages land in docs/manual/book/, git ignored); .github/workflows/docs.yml builds and publishes it to GitHub Pages.",
       "tags": [
-        "config"
+        "config",
+        "mdbook",
+        "documentation",
+        "manual"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/book.toml"
+      "complexity": "simple"
     },
     {
-      "id": "file:scripts/apt-install.sh",
-      "type": "script",
-      "name": "apt-install.sh",
-      "summary": "System dependency installer",
+      "id": "config:tests/suite.json",
+      "name": "suite.json",
+      "type": "config",
+      "filePath": "tests/suite.json",
+      "summary": "The test suite's repository pointer for scripts/test-all.py: the repository mateusrdp/oxiguitar-midi-file, the one plugin (midi-file, package oxiguitar-midi-file-plugin, library oxiguitar_midi_file_plugin), and the corpus settings — corpus tests use a corpus, and through the core the extensions mid/midi/kar/rmi are written as .mid and read back by the guitarpro readers. The same file shape in every OxiGuitar repository.",
       "tags": [
-        "script"
+        "config",
+        "testing",
+        "test-suite"
       ],
-      "complexity": "simple",
-      "filePath": "scripts/apt-install.sh"
+      "complexity": "simple"
     },
     {
-      "id": "file:scripts/check-dco.sh",
-      "type": "script",
-      "name": "check-dco.sh",
-      "summary": "DCO sign-off checker",
+      "id": "document:.github/pull_request_template.md",
+      "name": "pull_request_template.md",
+      "type": "document",
+      "filePath": ".github/pull_request_template.md",
+      "summary": "The pull request template: what changed (one or two sentences, linking the issue or roadmap item), how to try it (commands or steps a tester can follow), and a checklist — tests added or updated, docs, CHANGELOG.md and ROADMAP.md updated where relevant, CREDITS.md updated for anything ported or newly depended on, no test-corpus files added and no network use outside user-started downloads.",
       "tags": [
-        "script"
+        "documentation",
+        "github",
+        "pull-requests",
+        "template"
       ],
-      "complexity": "simple",
-      "filePath": "scripts/check-dco.sh"
+      "complexity": "simple"
     },
     {
-      "id": "file:scripts/test-all.py",
-      "type": "script",
-      "name": "test-all.py",
-      "summary": "Test runner",
+      "id": "document:docs/design.md",
+      "name": "design.md",
+      "type": "document",
+      "filePath": "docs/design.md",
+      "summary": "The design and the decisions (Mateus, 9 Nov 2026, and issue #223 in the core repository): a format plugin only, no sound (oxiguitar-midi is the sound plugin; the two share the word MIDI and nothing else); the two formats (mid read and write, recognised by MThd; rmi read only, recognised by RMID at byte 8 — writing .rmi left out on purpose). Reading (src/read.rs): each channel a track, the header from the conductor track's texts, ticks as units of a 192nd, bars from the time signatures (a short bar gets one of its own length, at most 4096 bars), tempo on a sixteenth's grid, keys and markers on the bar they fall nearest, quantising per track (cells cut into grids, smallest cost — distance of starts and ends plus a price per note for a finer grid, starts weigh twice), voices cut at every start, end, bar line and triplet edge with ties, velocity as dynamics, lyrics on the beats sung, strings (seven-string guitar below E2, five-string bass below E1, clefs by the middle note), pitch bends and later program changes left out and named in the log, texts UTF-8 or Latin-1 (src/text.rs). Writing (src/write.rs): format 1 at 960 ticks a quarter, the first track with title, copyright, header texts, the tempo map (each played bar sampled every 192nd), signatures and markers at the played bars, one track per score track plus one for chord diagrams, channels per string where the 16 allow, notes as the sound plugin plays them (bends as pitch bend every 10 ms, vibrato 30 cents at 5.5 Hz, palm mutes, dead notes, harmonics, slaps, expression fades), the first lyric line, and what is named as lost before saving (the notation, the strings and frets). The tests (tests/read_write.rs, contract.rs, corpus.rs, fuzz/, fixtures/oxiguitar-test.mid) and the possible later work (bends read back, several voices, program changes as tracks, .rmi writing).",
       "tags": [
-        "script"
+        "documentation",
+        "design",
+        "architecture",
+        "decisions"
       ],
-      "complexity": "simple",
-      "filePath": "scripts/test-all.py"
-    },
-    {
-      "id": "file:src/lib.rs",
-      "type": "file",
-      "name": "lib.rs",
-      "summary": "midi-file lib.rs",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "simple",
-      "filePath": "src/lib.rs"
-    },
-    {
-      "id": "file:src/instruments.rs",
-      "type": "file",
-      "name": "instruments.rs",
-      "summary": "midi-file instruments.rs",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "moderate",
-      "filePath": "src/instruments.rs"
-    },
-    {
-      "id": "file:src/log.rs",
-      "type": "file",
-      "name": "log.rs",
-      "summary": "midi-file log.rs",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "simple",
-      "filePath": "src/log.rs"
-    },
-    {
-      "id": "file:src/read.rs",
-      "type": "file",
-      "name": "read.rs",
-      "summary": "midi-file read.rs",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "complex",
-      "filePath": "src/read.rs"
-    },
-    {
-      "id": "file:src/text.rs",
-      "type": "file",
-      "name": "text.rs",
-      "summary": "midi-file text.rs",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "simple",
-      "filePath": "src/text.rs"
-    },
-    {
-      "id": "file:src/time.rs",
-      "type": "file",
-      "name": "time.rs",
-      "summary": "midi-file time.rs",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "moderate",
-      "filePath": "src/time.rs"
-    },
-    {
-      "id": "file:src/write.rs",
-      "type": "file",
-      "name": "write.rs",
-      "summary": "midi-file write.rs",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "complex",
-      "filePath": "src/write.rs"
-    },
-    {
-      "id": "file:tests/contract.rs",
-      "type": "file",
-      "name": "contract.rs",
-      "summary": "midi-file contract.rs",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "simple",
-      "filePath": "tests/contract.rs"
-    },
-    {
-      "id": "file:tests/corpus.rs",
-      "type": "file",
-      "name": "corpus.rs",
-      "summary": "midi-file corpus.rs",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "simple",
-      "filePath": "tests/corpus.rs"
-    },
-    {
-      "id": "file:tests/read_write.rs",
-      "type": "file",
-      "name": "read_write.rs",
-      "summary": "midi-file read_write.rs",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "moderate",
-      "filePath": "tests/read_write.rs"
-    },
-    {
-      "id": "file:tests/support/corpus.rs",
-      "type": "file",
-      "name": "corpus.rs",
-      "summary": "midi-file corpus.rs",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "moderate",
-      "filePath": "tests/support/corpus.rs"
-    },
-    {
-      "id": "file:fuzz/fuzz_targets/read.rs",
-      "type": "file",
-      "name": "read.rs",
-      "summary": "midi-file read.rs",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "simple",
-      "filePath": "fuzz/fuzz_targets/read.rs"
-    },
-    {
-      "id": "file:fuzz/fuzz_targets/write.rs",
-      "type": "file",
-      "name": "write.rs",
-      "summary": "midi-file write.rs",
-      "tags": [
-        "rust"
-      ],
-      "complexity": "simple",
-      "filePath": "fuzz/fuzz_targets/write.rs"
+      "complexity": "moderate"
     },
     {
       "id": "file:fixtures/oxiguitar-test.mid",
-      "type": "asset",
       "name": "oxiguitar-test.mid",
-      "summary": "midi-file oxiguitar-test.mid",
-      "tags": [],
-      "complexity": "simple",
-      "filePath": "fixtures/oxiguitar-test.mid"
+      "type": "file",
+      "filePath": "fixtures/oxiguitar-test.mid",
+      "summary": "OxiGuitar's own test song (the core's fixtures/gp/oxiguitar-test-song.gp) written by this plugin: its repeat played out, the triplet, the tie and the lyrics read back, the frets found again as it opens. It is the picture in README.md, and fuzz/seeds.sh copies it into both fuzz targets' corpora.",
+      "tags": [
+        "fixture",
+        "midi",
+        "testing",
+        "fuzzing"
+      ],
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/design.md",
+      "id": "file:fuzz/fuzz_targets/read.rs",
+      "name": "read.rs",
+      "type": "file",
+      "filePath": "fuzz/fuzz_targets/read.rs",
+      "summary": "The read fuzz target: any bytes, read as a MIDI file through the plugin's pub read — an error or a score, never a panic, a hang or an allocation of what the file claims. A libfuzzer-sys fuzz_target! over the raw data; #![no_main], built by cargo-fuzz from fuzz/Cargo.toml.",
+      "tags": [
+        "rust",
+        "fuzzing",
+        "testing",
+        "reader"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:fuzz/fuzz_targets/write.rs",
+      "name": "write.rs",
+      "type": "file",
+      "filePath": "fuzz/fuzz_targets/write.rs",
+      "summary": "The write fuzz target: whatever a file reads into is written back, and what was written reads again — read the data (returning when it doesn't read), write the score (expecting a score that was read can be written), and read the written bytes (expecting what was written reads). A libfuzzer-sys fuzz_target!; #![no_main], built by cargo-fuzz from fuzz/Cargo.toml.",
+      "tags": [
+        "rust",
+        "fuzzing",
+        "testing",
+        "writer"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/apt-install.sh",
+      "type": "file",
+      "name": "apt-install.sh",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Installs packages on a GitHub Actions Ubuntu runner without letting a bad mirror fail the job: apt is never stopped for being slow, only for being stuck — its download folders are watched and it is stopped and retried when they stop growing, each retry moves the used mirror to the back of the list, and what a try downloaded stays in apt's cache. The same file in every OxiGuitar repository.",
+      "tags": [
+        "ci",
+        "shell",
+        "apt",
+        "infrastructure"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/test-all.py",
+      "type": "file",
+      "name": "test-all.py",
+      "filePath": "scripts/test-all.py",
+      "summary": "Runs every test of the repository with one command, on your own corpus: cargo test over the whole workspace with a progress bar, the plugin against the newest release of OxiGuitar (fetched into a shared cache, built, checked with oxiguitar-plugin-test, and corpus files converted through oxiguitar-cli), the extra stages tests/suite.json names, and a check that every feature on the manual's Features page has a test. Writes summary.md, test-all.log and corpus-*.json to target/test-all/<time>/; exit 0 passed, 1 failed, 2 could not start. The same file in every OxiGuitar repository.",
+      "tags": [
+        "testing",
+        "python",
+        "ci",
+        "corpus"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Python 3.8+, standard library only; long-running commands are streamed line by line into the log while a progress bar redraws on the terminal."
+    },
+    {
+      "id": "file:src/instruments.rs",
+      "name": "instruments.rs",
+      "type": "file",
+      "filePath": "src/instruments.rs",
+      "summary": "What kind of instrument a part of a MIDI file is, and so which strings it gets (Mateus, 9 Nov 2026, as for MusicXML): General MIDI's guitars (programs 24-31) and basses (32-39) get strings and show their tablature; every other pitched part also gets a guitar's strings (OxiGuitar fingers it as it opens, #157) but shows notation only until the user turns its tablature on; channel 10 is drums, with no strings. The pub(crate) Kind enum (Guitar, Bass, Other, Drums) with its helpers: of (the kind from channel, program and name), tuning (the strings, highest first, a seven-string guitar or five-string bass when the usual strings don't reach), clef (the notation's clef from the median key), program_name (General MIDI's name for a program).",
+      "tags": [
+        "rust",
+        "midi",
+        "instruments",
+        "tablature"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib.rs",
+      "name": "lib.rs",
+      "type": "file",
+      "filePath": "src/lib.rs",
+      "summary": "The plugin's entry point (midi-file.oxp, id oxiguitar.midi-file): pub struct MidiFile implementing Plugin (start returns it; reader offers the mid and rmi formats, writer the mid alone), FormatReader (delegating to the pub read) and FormatWriter (delegating to the pub write), exported with export_plugin!. The two pub functions are the whole interface: read(data) parses a MIDI file, plain or RIFF, into OxiGuitar's score and its import log; write(score) writes a Standard MIDI File (format 1) with what the file can't hold named. The format ids MID and RMI are the manifest's signatures. Declares the six private modules (instruments, log, read, text, time, write).",
+      "tags": [
+        "rust",
+        "midi",
+        "plugin",
+        "entry-point",
+        "tested"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/log.rs",
+      "name": "log.rs",
+      "type": "file",
+      "filePath": "src/log.rs",
+      "summary": "What a file holds that the score can't carry (reading), or what a score holds that the file can't (writing): one entry per kind, counted, with the first place it happened, as the plugin guide asks. The pub(crate) Log struct with lost (Warning) and note (Info) helpers over add (merging equal messages by counting), into_entries, and place (the \"bar N, beat M\" strings the entries name).",
+      "tags": [
+        "rust",
+        "midi",
+        "log",
+        "import-log"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/read.rs",
+      "name": "read.rs",
+      "type": "file",
+      "filePath": "src/read.rs",
+      "summary": "Reading a Standard MIDI File into OxiGuitar's score (docs/design.md, \"Reading\"). Each channel a track plays notes on becomes a score track (format 0 keeps all channels in one); bars come from the time signatures, tempo, keys and markers from the meta events. A MIDI file holds played times, not note values, so every note's start and end is quantised automatically: each beat of each track takes the grid that fits its notes best, straight (down to a 32nd) or triplet, a finer grid paying a small price so a slightly late sixteenth stays a sixteenth; notes are then cut at every start and end into one voice, sounding-on or crossing-bar-line notes continuing as ties. Pitches get strings and frets as the file opens (#157). Time is counted in units of a 192nd of a whole note (UNITS); at most 4096 bars are read. The pub read parses the file (plain or RIFF), the header from the conductor track's texts, then builds bars, tempos, keys, markers, lyrics and one Imported per track.",
+      "tags": [
+        "rust",
+        "midi",
+        "reader",
+        "quantisation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/text.rs",
+      "name": "text.rs",
+      "type": "file",
+      "filePath": "src/text.rs",
+      "summary": "Texts in MIDI files. The format names no encoding: older files are mostly Latin-1 (ISO 8859-1), newer ones UTF-8. A text that is valid UTF-8 is read as UTF-8, any other as Latin-1, which every byte string is. OxiGuitar writes UTF-8. The pub(crate) decode returns a text from a file, without control characters or surrounding space.",
+      "tags": [
+        "rust",
+        "midi",
+        "text",
+        "encoding"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/time.rs",
+      "name": "time.rs",
+      "type": "file",
+      "filePath": "src/time.rs",
+      "summary": "Lengths as note values: what a quantised length is written as. The pub(crate) fill returns durations, longest first, that together last exactly len — for rests and gaps the file leaves, where only the length is known; lengths that need a tuplet (a third of a beat) get triplets, quintuplets, sextuplets or septuplets; empty when len is zero or can't be made of at most 16 pieces. VALUES lists every note value, longest first (double whole to 256th).",
+      "tags": [
+        "rust",
+        "midi",
+        "rhythm",
+        "note-values"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/write.rs",
+      "name": "write.rs",
+      "type": "file",
+      "filePath": "src/write.rs",
+      "summary": "Writing a score as a Standard MIDI File (docs/design.md, \"Writing\"). A MIDI file holds what plays, so it is written from OxiGuitar's player timeline: repeats, endings and jumps played out, every note at the time and velocity OxiGuitar plays it (swing, strums, ghost notes, accents, hairpins, let ring, tremolo picking, trills, grace notes), bends, slides and the whammy bar as pitch bend, and the effects as the MIDI sound plugin plays them — vibrato as a pitch curve of 30 cents at 5.5 Hz (60 at 4.5 Hz for the whammy bar's), palm mutes ending after 0.15 s and dead notes after 30 ms, softer, hammer-ons and pull-offs softer, harmonics on clean guitars and slaps and pops on basses with General MIDI's programs for them, fades as expression. Format 1 at 960 ticks a quarter: a first track with the tempo, time and key signatures, markers and header texts, then one track per score track (plus one for chord diagrams). Channels: a fretted track gives each string a channel when the 15 besides the drums' allow, otherwise two for bends or vibrato (as Guitar Pro does), or one shared. The pub write names what the file can't hold first (losses), then encodes.",
+      "tags": [
+        "rust",
+        "midi",
+        "writer",
+        "timeline"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/contract.rs",
+      "name": "contract.rs",
+      "type": "file",
+      "filePath": "tests/contract.rs",
+      "summary": "The contract suite: builds this crate as an .oxp file (oxiguitar_plugin_test::build) and checks it through OxiGuitar's own plugin host, as the app would load it (the_plugin_file_keeps_the_contract); and the manifest's signatures recognise MIDI files only — the mid signature (MThd) for the mid format, the rmi signature (RMID at byte 8) for the rmi format, neither for a WAV, and the plugin reads the RIFF fixture (its_signatures_recognise_midi_files_only). cargo test runs it with the rest.",
+      "tags": [
+        "rust",
+        "testing",
+        "contract",
+        "plugin-host"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/corpus.rs",
+      "name": "corpus.rs",
+      "type": "file",
+      "filePath": "tests/corpus.rs",
+      "summary": "The test corpus (tests/support/corpus.rs; OXIGUITAR_CORPUS or corpus/files/; never committed): every MIDI file in it — recognised by its contents as the manifest's signatures do (MThd at the start, or RMID at 8 in a RIFF) — reads, and from the second trip writes and reads back the same (the bars and the wire scores compared; every_corpus_midi_file_round_trips). Any other file is left alone. midi_files_are_recognised_by_their_contents checks the picking itself. With no corpus it checks nothing (unless OXIGUITAR_CORPUS_REQUIRED is set).",
+      "tags": [
+        "rust",
+        "testing",
+        "corpus",
+        "round-trip"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/read_write.rs",
+      "name": "read_write.rs",
+      "type": "file",
+      "filePath": "tests/read_write.rs",
+      "summary": "Reading MIDI files made here event by event (as a player would record them, a little off the beat), writing what was read and reading it back: a song() of format 1 events (notes, program changes, texts, lyrics, markers, tempos, signatures, keys) built with midly, read and checked on the grid (a_played_file_reads_on_the_grid), round-tripped (what_is_read_is_written_and_reads_back_the_same), with repeats written out (repeats_are_written_out), a RIFF file reading like the file inside (a_riff_file_reads_like_the_file_inside), other files refused (other_files_are_refused), an empty file reading as one empty bar (an_empty_file_reads_as_one_empty_bar), a karaoke file reading its title and words (a_karaoke_file_reads_its_title_and_words), and a guitar with a channel for each string opening as one track (a_guitar_with_a_channel_for_each_string_opens_as_one_track).",
+      "tags": [
+        "rust",
+        "testing",
+        "midi",
+        "round-trip"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/support/corpus.rs",
+      "name": "corpus.rs",
+      "type": "file",
+      "filePath": "tests/support/corpus.rs",
+      "summary": "The test corpus support, the same file in every OxiGuitar repository: any folder of files, never committed, given as OXIGUITAR_CORPUS (scripts/test-all.py --corpus DIR sets it) or found in the repository's corpus/files/; searched recursively; each test takes the files it understands and skips the rest, so any corpus gives a complete run. With no corpus a test checks nothing and says so, unless OXIGUITAR_CORPUS_REQUIRED is set (the runner sets it): then it fails. Every file is checked even after one fails; the test fails at the end naming every file that failed, and with OXIGUITAR_TEST_REPORT_DIR set it writes corpus-NAME.json there for the runner's summary. Included with #[path = \"support/corpus.rs\"] mod corpus;.",
+      "tags": [
+        "rust",
+        "testing",
+        "corpus",
+        "support"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "function",
+      "name": "rotate_mirrors",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        95,
+        124
+      ],
+      "summary": "Moves the mirror with the best priority to the back of /etc/apt/apt-mirrors.txt and renumbers the list, so the next try fetches from a different mirror; mirrors without a priority count as last, as apt does.",
+      "tags": [
+        "apt",
+        "mirrors",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:watched_apt",
+      "type": "function",
+      "name": "watched_apt",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        66,
+        91
+      ],
+      "summary": "Runs apt-get in the background while watching the bytes in its download folders: returns apt's status when it finishes, or 124 after killing it when nothing has downloaded for STALL seconds (default 120).",
+      "tags": [
+        "apt",
+        "watchdog",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:build_plugin_files",
+      "type": "function",
+      "name": "build_plugin_files",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        773,
+        799
+      ],
+      "summary": "Builds this repository's plugins as .oxp files for this system (or the bare library for an older core that reads it), packing each with pack_plugin.",
+      "tags": [
+        "build",
+        "plugin",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:cache_dir",
+      "type": "function",
+      "name": "cache_dir",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        686,
+        697
+      ],
+      "summary": "Where fetched releases of the core are kept between runs, shared by every OxiGuitar repository on the machine (~/.cache/oxiguitar-test-all, the macOS and Windows cache folders, or OXIGUITAR_TEST_CACHE).",
+      "tags": [
+        "cache",
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "function",
+      "name": "cargo_with_progress",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        668,
+        683
+      ],
+      "summary": "Runs a cargo command with --message-format=json-render-diagnostics, counting compiler-artifact messages to drive a progress bar.",
+      "tags": [
+        "cargo",
+        "progress-bar",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:check_features",
+      "type": "function",
+      "name": "check_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        589,
+        619
+      ],
+      "summary": "Checks every feature on the Features page names at least one test and every test it names exists; tokens may be system-qualified (linux:...) or name a stage:, and tests for other systems are listed separately, not as problems.",
+      "tags": [
+        "features",
+        "validation",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:corpus_through_core",
+      "type": "function",
+      "name": "corpus_through_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        880,
+        971
+      ],
+      "summary": "The big corpus stage: every corpus file through the newest core's oxiguitar-cli in a scratch OXIGUITAR_HOME — detected, read with info, then converted to each of our formats and read back twice more, the third trip changing nothing the second wrote; writes corpus-through-core.json with a failure per file (size, SHA-256, last error lines).",
+      "tags": [
+        "corpus",
+        "conversion",
+        "testing",
+        "cli"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:describe_corpus",
+      "type": "function",
+      "name": "describe_corpus",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        262,
+        280
+      ],
+      "summary": "Walks the corpus folder recursively and logs every file's path, size and SHA-256 (skipping hashes above 64 MB), returning totals by extension for the summary.",
+      "tags": [
+        "corpus",
+        "hashing",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:env_info",
+      "type": "function",
+      "name": "env_info",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        977,
+        1013
+      ],
+      "summary": "The environment block of the summary: runner version, repository, date, system, python, rustc, cargo, git commit, branch and dirty state, options, set OXIGUITAR_* variables, and corpus totals.",
+      "tags": [
+        "reporting",
+        "environment",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:fetch_readers",
+      "type": "function",
+      "name": "fetch_readers",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        863,
+        877
+      ],
+      "summary": "Downloads the newest releases of other format plugins through the core release's own scripts/released-plugins.sh, so files of their formats can be written in ours.",
+      "tags": [
+        "readers",
+        "download",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:info_text",
+      "type": "function",
+      "name": "info_text",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        830,
+        848
+      ],
+      "summary": "oxiguitar-cli info --bars on a score file: the score's structure bar by bar, with the file's own name replaced by FILE and the import log left out, so two readings of the same file compare equal.",
+      "tags": [
+        "cli",
+        "comparison",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:latest_core_tag",
+      "type": "function",
+      "name": "latest_core_tag",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        629,
+        651
+      ],
+      "summary": "The tag of the newest published release of OxiGuitar (pre-releases count, until v1.0): GitHub's releases API first, falling back to git ls-remote when the API does not answer.",
+      "tags": [
+        "github",
+        "releases",
+        "network"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1159,
+        1385
+      ],
+      "summary": "The entry point: parses options, loads suite.json, sets up the corpus and environment, skips everything for a plugin of another system, then runs the setup steps, the cargo build, list and run, the plugin stages (core, plugin files, contract, corpus through the core), suite.json's extra stages, the features-page check, and writes the summary; returns 0 passed, 1 failed, 2 could not start.",
+      "tags": [
+        "entry-point",
+        "orchestration",
+        "testing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:pack_plugin",
+      "type": "function",
+      "name": "pack_plugin",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        749,
+        770
+      ],
+      "summary": "Writes a plugin .oxp file: an uncompressed ustar tar of the manifest as manifest.json, the built library as plugin.so, plugin.dll or plugin.dylib, then the ui and assets folders in name order — the file format OxiGuitar 0.23 and later read.",
+      "tags": [
+        "packaging",
+        "tar",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:parse_features",
+      "type": "function",
+      "name": "parse_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        558,
+        579
+      ],
+      "summary": "Reads the manual's Features page tables into (feature, [test ids]) rows, taking the test names from the Tests column's backticked tokens.",
+      "tags": [
+        "features",
+        "parsing",
+        "documentation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:plugin_names",
+      "type": "function",
+      "name": "plugin_names",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        851,
+        860
+      ],
+      "summary": "The names this repository's plugin manifests give (what oxiguitar-cli detect prints), read from each manifest.",
+      "tags": [
+        "plugin",
+        "manifest",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:prepare_core",
+      "type": "function",
+      "name": "prepare_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        700,
+        735
+      ],
+      "summary": "A checkout of the core — the newest release into the shared cache, or the --core DIR the user gives — with oxiguitar-cli and oxiguitar-plugin-test built; returns None with a note when it cannot be had (no network, or the core does not build here).",
+      "tags": [
+        "core",
+        "build",
+        "cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_capture",
+      "type": "function",
+      "name": "run_capture",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        151,
+        164
+      ],
+      "summary": "Runs a short command and returns (exit status, output), never raising: 127 when the program is not found, 124 on timeout, 126 on other OS errors. Resolves the program along PATH first, so Windows does not pick up System32's bash before Git's.",
+      "tags": [
+        "subprocess",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_contract",
+      "type": "function",
+      "name": "run_contract",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        802,
+        827
+      ],
+      "summary": "Runs the newest core's oxiguitar-plugin-test checker on each built plugin file, with the plugins they need beside them (--with), collecting FAIL lines; skipped when the checker cannot load them.",
+      "tags": [
+        "contract",
+        "testing",
+        "plugin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_setup",
+      "type": "function",
+      "name": "run_setup",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        523,
+        549
+      ],
+      "summary": "Runs a setup step from suite.json before the build: fetches or builds something the tests need, and with env_from_stdout turns the step's last printed line into an environment variable for everything after it.",
+      "tags": [
+        "testing",
+        "setup",
+        "suite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_stage",
+      "type": "function",
+      "name": "run_stage",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        475,
+        520
+      ],
+      "summary": "Runs one command from suite.json's stages: skipped when it is for another system, needs a missing tool, or its ready check fails; an advisory stage (a speed budget) that fails is reported but does not fail the run.",
+      "tags": [
+        "testing",
+        "stages",
+        "suite"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:stream",
+      "type": "function",
+      "name": "stream",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        167,
+        183
+      ],
+      "summary": "Runs a long command, sending every output line to the log and to a callback as it arrives, and returns its exit status (127 when the program is missing).",
+      "tags": [
+        "subprocess",
+        "streaming",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:tail",
+      "type": "function",
+      "name": "tail",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1027,
+        1044
+      ],
+      "summary": "The lines worth reading of a failure: backtraces left out (they are in the log), head and tail kept when there are too many.",
+      "tags": [
+        "reporting",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:this_os",
+      "type": "function",
+      "name": "this_os",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        209,
+        218
+      ],
+      "summary": "The OS the tests are built for and run on — linux, macos or windows — read from the Rust host triple, falling back to platform.system().",
+      "tags": [
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:write_summary",
+      "type": "function",
+      "name": "write_summary",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1047,
+        1153
+      ],
+      "summary": "Writes target/test-all/<time>/summary.md: the result line, environment table, stage table, failure details, contract failures, per-corpus-test tables with failing files and their hashes, the features-page check, and the 'Reporting a problem' steps; returns whether everything passed.",
+      "tags": [
+        "reporting",
+        "summary",
+        "documentation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/instruments.rs:clef",
+      "name": "clef",
+      "type": "function",
+      "filePath": "src/instruments.rs",
+      "lineRange": [
+        64,
+        72
+      ],
+      "summary": "The clef its notation is written in, for a part whose notes lie around middle (the median key).",
+      "tags": [
+        "rust",
+        "midi",
+        "instruments",
+        "notation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/instruments.rs:of",
+      "name": "of",
+      "type": "function",
+      "filePath": "src/instruments.rs",
+      "lineRange": [
+        29,
+        39
+      ],
+      "summary": "The kind of a part on channel (0-based) playing program (0-based), named name: channel 10 is Drums; General MIDI's programs 24-31 Guitar, 32-39 Bass; anything else Other.",
+      "tags": [
+        "rust",
+        "midi",
+        "instruments",
+        "general-midi"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/instruments.rs:program_name",
+      "name": "program_name",
+      "type": "function",
+      "filePath": "src/instruments.rs",
+      "lineRange": [
+        88,
+        93
+      ],
+      "summary": "General MIDI's name for a program (0-based), as tracks are named when the file names them not.",
+      "tags": [
+        "rust",
+        "midi",
+        "instruments",
+        "general-midi"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/instruments.rs:tuning",
+      "name": "tuning",
+      "type": "function",
+      "filePath": "src/instruments.rs",
+      "lineRange": [
+        44,
+        55
+      ],
+      "summary": "The strings, highest first, for a part whose lowest note is lowest: a seven-string guitar or a five-string bass when the usual strings don't reach it.",
+      "tags": [
+        "rust",
+        "midi",
+        "instruments",
+        "tuning"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib.rs:read",
+      "name": "read",
+      "type": "function",
+      "filePath": "src/lib.rs",
+      "lineRange": [
+        36,
+        43
+      ],
+      "summary": "Reads a MIDI file, plain or RIFF, into OxiGuitar's score and its import log: delegates to read::read, wrapping a read failure as an invalid error. The FormatReader entry and the pub API the fuzz targets and tests call.",
+      "tags": [
+        "rust",
+        "midi",
+        "reader",
+        "api"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/lib.rs:write",
+      "name": "write",
+      "type": "function",
+      "filePath": "src/lib.rs",
+      "lineRange": [
+        47,
+        54
+      ],
+      "summary": "Writes a score as a Standard MIDI File (format 1), with what the file can't hold: delegates to write::write, wrapping a write failure as an invalid error. The FormatWriter entry and the pub API the fuzz targets and tests call.",
+      "tags": [
+        "rust",
+        "midi",
+        "writer",
+        "api"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/log.rs:add",
+      "name": "add",
+      "type": "function",
+      "filePath": "src/log.rs",
+      "lineRange": [
+        27,
+        42
+      ],
+      "summary": "Adds an entry at a level with a message and a place: an entry with the same message and level already there has its count saturated-added instead, so one entry per kind, counted.",
+      "tags": [
+        "rust",
+        "midi",
+        "log"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/read.rs:bars",
+      "name": "bars",
+      "type": "function",
+      "filePath": "src/read.rs",
+      "lineRange": [
+        570,
+        629
+      ],
+      "summary": "The bars, from the time signatures, until end (in units): a bar per signature, a short bar (the last, or one the file cuts short) gets one of its own length; at most MAX_BARS (4096), what lies past them is left out and named in the log.",
+      "tags": [
+        "rust",
+        "midi",
+        "reader",
+        "bars"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/read.rs:build",
+      "name": "build",
+      "type": "function",
+      "filePath": "src/read.rs",
+      "lineRange": [
+        490,
+        567
+      ],
+      "summary": "Assembles the Imported from what the reader collected: the staff and its bars from the time signatures, the master bars, the score info (title, tempo, key), the lyrics, and the tracks — each quantised and cut into voices — finishing with the log's entries. The last step of read().",
+      "tags": [
+        "rust",
+        "midi",
+        "reader",
+        "assembly"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/read.rs:cell",
+      "name": "cell",
+      "type": "function",
+      "filePath": "src/read.rs",
+      "lineRange": [
+        409,
+        419
+      ],
+      "summary": "The length of a beat-sized cell of the grid: a dotted beat in a compound time (6/8, 9/8, 12/8, 6/16…), a quarter otherwise.",
+      "tags": [
+        "rust",
+        "midi",
+        "rhythm",
+        "grid"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/read.rs:info",
+      "name": "info",
+      "type": "function",
+      "filePath": "src/read.rs",
+      "lineRange": [
+        633,
+        687
+      ],
+      "summary": "The header: the title is the first track's name when that track plays nothing (or the only track's, in a format 0 file); the tempo the song starts in; the key signature; the markers; the lyric lines. From the conductor track's meta events and texts.",
+      "tags": [
+        "rust",
+        "midi",
+        "reader",
+        "metadata"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/read.rs:keys",
+      "name": "keys",
+      "type": "function",
+      "filePath": "src/read.rs",
+      "lineRange": [
+        690,
+        707
+      ],
+      "summary": "Key signatures, each from the bar it falls nearest to the start of.",
+      "tags": [
+        "rust",
+        "midi",
+        "reader",
+        "keys"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/read.rs:lyric_line",
+      "name": "lyric_line",
+      "type": "function",
+      "filePath": "src/read.rs",
+      "lineRange": [
+        1168,
+        1225
+      ],
+      "summary": "A track's lyrics as a line of OxiGuitar's: each syllable on the beat sung when the file sings it, beats sung without one left empty.",
+      "tags": [
+        "rust",
+        "midi",
+        "reader",
+        "lyrics"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/read.rs:markers",
+      "name": "markers",
+      "type": "function",
+      "filePath": "src/read.rs",
+      "lineRange": [
+        710,
+        732
+      ],
+      "summary": "Markers, on the bar they fall nearest to the start of.",
+      "tags": [
+        "rust",
+        "midi",
+        "reader",
+        "markers"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/read.rs:quantise",
+      "name": "quantise",
+      "type": "function",
+      "filePath": "src/read.rs",
+      "lineRange": [
+        880,
+        998
+      ],
+      "summary": "The part's notes on their cells' grids. Fills self.cell_kinds for the part: each beat of the track takes the grid that fits its notes best — straight (down to a 32nd) or triplet — the cost the distance of starts and ends plus a price per note for a finer grid, starts weighing twice, so a slightly late sixteenth stays a sixteenth. The notes' starts and ends become cells (cell) with lengths (time::fill where only the length is known).",
+      "tags": [
+        "rust",
+        "midi",
+        "reader",
+        "quantisation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/read.rs:read",
+      "name": "read",
+      "type": "function",
+      "filePath": "src/read.rs",
+      "lineRange": [
+        117,
+        325
+      ],
+      "summary": "Reads a MIDI file (plain, or wrapped in RIFF as .rmi): parses the header with midly (format, ticks per quarter — metrical or SMPTE at 120 bpm), collects the meta events (texts, tempo, time signatures, keys, markers, lyrics) from the conductor track, decodes every text (text::decode), then builds the bars from the time signatures, the tempo changes, the keys and markers, and one track per channel that plays notes (format 0: all channels in one track), quantising each (quantise) and cutting its notes into voices (slices). What the file holds that the score can't (bends, later program changes, unknown grid points) is named in the log. Refuses files that are not MIDI, with the reason.",
+      "tags": [
+        "rust",
+        "midi",
+        "reader",
+        "parsing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/read.rs:slices",
+      "name": "slices",
+      "type": "function",
+      "filePath": "src/read.rs",
+      "lineRange": [
+        1071,
+        1164
+      ],
+      "summary": "The part's notes cut into one voice of beats, bar by bar: at every start and end (only starts, for drums, which ring as they ring), at every bar line and where a triplet cell meets a straight one. Notes sounding on from an earlier cut, or across a bar line, continue as tied notes, so what plays is what the file played, on the grid.",
+      "tags": [
+        "rust",
+        "midi",
+        "reader",
+        "voices"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/read.rs:tempos",
+      "name": "tempos",
+      "type": "function",
+      "filePath": "src/read.rs",
+      "lineRange": [
+        736,
+        768
+      ],
+      "summary": "The tempo changes, on a sixteenth's grid inside their bars; returns the tempo the song starts in. SMPTE times are read at 120 bpm.",
+      "tags": [
+        "rust",
+        "midi",
+        "reader",
+        "tempo"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/read.rs:track",
+      "name": "track",
+      "type": "function",
+      "filePath": "src/read.rs",
+      "lineRange": [
+        771,
+        834
+      ],
+      "summary": "One part of the file as a track of the score: its notes (pitch, velocity, start and end in units), its instrument from the program change (instruments::of, program_name when the file names none), its lyrics, and — for a MIDI guitar with a channel per string — the channels merged as one track. A track with no notes is left out.",
+      "tags": [
+        "rust",
+        "midi",
+        "reader",
+        "tracks"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/text.rs:decode",
+      "name": "decode",
+      "type": "function",
+      "filePath": "src/text.rs",
+      "lineRange": [
+        10,
+        20
+      ],
+      "summary": "A text from a file, without control characters or surrounding space: valid UTF-8 read as UTF-8, any other bytes as Latin-1 (every byte string is); control characters (except newline) filtered out, then trimmed.",
+      "tags": [
+        "rust",
+        "midi",
+        "text",
+        "utf-8",
+        "latin-1"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/time.rs:fill",
+      "name": "fill",
+      "type": "function",
+      "filePath": "src/time.rs",
+      "lineRange": [
+        27,
+        95
+      ],
+      "summary": "Durations, longest first, that together last exactly len: for rests and gaps the file leaves, where only the length is known. Lengths that need a tuplet (a third of a beat) get triplets, quintuplets, sextuplets or septuplets. Empty when len is zero or can't be made of at most 16 pieces.",
+      "tags": [
+        "rust",
+        "midi",
+        "rhythm",
+        "note-values"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/write.rs:channels",
+      "name": "channels",
+      "type": "function",
+      "filePath": "src/write.rs",
+      "lineRange": [
+        392,
+        460
+      ],
+      "summary": "Picks the channels (see the module's documentation): a fretted track gives each string a channel of its own, as the sound plugin does, so a bend moves only its string, when the 15 channels besides the drums' are enough; otherwise each track with bends or vibrato gets two (its notes that bend go on the second, as Guitar Pro does), or failing that one, shared when there are more than 15 tracks. Channel 10 is the drums'.",
+      "tags": [
+        "rust",
+        "midi",
+        "writer",
+        "channels"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/write.rs:encode",
+      "name": "encode",
+      "type": "function",
+      "filePath": "src/write.rs",
+      "lineRange": [
+        740,
+        841
+      ],
+      "summary": "The tracks as a Standard MIDI File: the header (format 1, 960 ticks a quarter), the conductor track (header texts, tempo map, signatures, markers), then each track's events sorted by tick with delta times, EndOfTrack per track, written with midly.",
+      "tags": [
+        "rust",
+        "midi",
+        "writer",
+        "encoding"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/write.rs:losses",
+      "name": "losses",
+      "type": "function",
+      "filePath": "src/write.rs",
+      "lineRange": [
+        177,
+        211
+      ],
+      "summary": "What the file can't hold, named before it is written: the score's notation (strings, frets, bends as written), anything the timeline drops, one log entry per kind, counted.",
+      "tags": [
+        "rust",
+        "midi",
+        "writer",
+        "log"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/write.rs:lyrics",
+      "name": "lyrics",
+      "type": "function",
+      "filePath": "src/write.rs",
+      "lineRange": [
+        682,
+        737
+      ],
+      "summary": "The first lyric line of a track, each syllable on the first note of the beat that sings it, every time that bar plays.",
+      "tags": [
+        "rust",
+        "midi",
+        "writer",
+        "lyrics"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/write.rs:play",
+      "name": "play",
+      "type": "function",
+      "filePath": "src/write.rs",
+      "lineRange": [
+        538,
+        678
+      ],
+      "summary": "A track's notes as channel events: its channels set up at the start (program, pitch bend range, volume), then every note with its program, pitch curve and expression — bends, slides and the whammy bar as pitch bend every 10 ms, vibrato 30 cents at 5.5 Hz, palm mutes and dead notes shorter and softer, harmonics, slaps and pops with General MIDI's programs, hairpins and fades as expression, tremolo picking and trills as the notes they play.",
+      "tags": [
+        "rust",
+        "midi",
+        "writer",
+        "notes"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/write.rs:signatures",
+      "name": "signatures",
+      "type": "function",
+      "filePath": "src/write.rs",
+      "lineRange": [
+        301,
+        348
+      ],
+      "summary": "Time and key signatures and markers, at the played bars where they change. A bar played longer or shorter than its time signature gets one of its own length, so bars read back as they play.",
+      "tags": [
+        "rust",
+        "midi",
+        "writer",
+        "signatures"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/write.rs:tempo_map",
+      "name": "tempo_map",
+      "type": "function",
+      "filePath": "src/write.rs",
+      "lineRange": [
+        216,
+        269
+      ],
+      "summary": "The tempo map: each played bar sampled every 192nd of a whole note, a tempo event wherever the tempo changes. Returns the map (TickMap) and the tick each played bar starts at, so every tick falls where OxiGuitar plays it.",
+      "tags": [
+        "rust",
+        "midi",
+        "writer",
+        "tempo"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/write.rs:tick",
+      "name": "tick",
+      "type": "function",
+      "filePath": "src/write.rs",
+      "lineRange": [
+        129,
+        143
+      ],
+      "summary": "The TickMap's lookup: the tick a time in seconds falls at — the piece it falls in, its start tick plus the seconds into it over the seconds a tick, rounded; 0 before the first piece or on a non-finite time.",
+      "tags": [
+        "rust",
+        "midi",
+        "writer",
+        "timing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/write.rs:write",
+      "name": "write",
+      "type": "function",
+      "filePath": "src/write.rs",
+      "lineRange": [
+        147,
+        174
+      ],
+      "summary": "Writes a score as a MIDI file, with what the file can't hold: builds the player timeline (oxiguitar-play) from the score, names the losses (losses), then encodes the tracks as a Standard MIDI File (encode) — format 1, 960 ticks a quarter. The pub write's worker; the lib entry wraps its errors.",
+      "tags": [
+        "rust",
+        "midi",
+        "writer",
+        "api"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "name": "CHANGELOG.md",
       "type": "document",
-      "name": "design.md",
-      "summary": "midi-file design.md",
-      "tags": [],
-      "complexity": "simple",
-      "filePath": "docs/design.md"
+      "filePath": "CHANGELOG.md",
+      "summary": "The changelog, Keep a Changelog format and Semantic Versioning: an [Unreleased] section (the serde_json 1.0.157 bump for RUSTSEC-2026-0649/-0650 and the serde 1.0.230 yank fix), then each release newest first — 0.4.1 (the manifest's new manual key, the SDK at v0.29.0), 0.4.0 (plugin interface 3.0, one score and one reader/writer trait), 0.3.0 and earlier — each naming what was added, changed, fixed or removed, with the issue or decision behind it.",
+      "tags": [
+        "documentation",
+        "changelog",
+        "releases"
+      ],
+      "complexity": "simple"
     }
   ],
   "edges": [
     {
-      "source": "file:.github/workflows/ci.yml",
-      "target": "file:.github/workflows/docs.yml",
-      "type": "related",
-      "direction": "bidirectional",
-      "weight": 0.5
-    },
-    {
-      "source": "file:.github/workflows/publish.yml",
-      "target": "file:.github/workflows/release.yml",
-      "type": "related",
-      "direction": "bidirectional",
-      "weight": 0.5
-    },
-    {
-      "source": "file:build-oxp.sh",
-      "target": "file:Cargo.toml",
-      "type": "uses",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:deny.toml",
-      "target": "file:Cargo.toml",
-      "type": "validates",
-      "direction": "forward",
-      "weight": 0.9
-    },
-    {
-      "source": "file:manifest.json",
-      "target": "file:Cargo.toml",
-      "type": "references",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/README.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/features.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/install.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/usage.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/architecture.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/testing.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/architecture.md",
-      "target": "file:docs/manual/src/features.md",
-      "type": "references",
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
       "direction": "forward",
       "weight": 0.6
     },
     {
-      "source": "file:docs/manual/src/usage.md",
-      "target": "file:docs/manual/src/install.md",
-      "type": "references",
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/test-all.py",
+      "type": "depends_on",
       "direction": "forward",
       "weight": 0.6
     },
     {
-      "source": "file:docs/manual/src/features.md",
-      "target": "file:docs/manual/src/testing.md",
-      "type": "references",
+      "source": "pipeline:.github/workflows/docs.yml",
+      "target": "config:docs/manual/book.toml",
+      "type": "depends_on",
       "direction": "forward",
       "weight": 0.6
     },
     {
-      "source": "file:README.md",
-      "target": "file:docs/manual/src/README.md",
-      "type": "links_to",
+      "source": "pipeline:.github/workflows/fuzz.yml",
+      "target": "file:fuzz/seeds.sh",
+      "type": "depends_on",
       "direction": "forward",
-      "weight": 0.7
+      "weight": 0.6
     },
     {
-      "source": "file:docs/manual/src/testing.md",
-      "target": "file:docs/manual/src/features.md",
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:build-oxp.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:Cargo.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:clippy.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:deny.toml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:rustfmt.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "config:Cargo.toml",
       "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "document:README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
-      "source": "file:docs/manual/src/contributing.md",
-      "target": "file:docs/manual/src/architecture.md",
+      "source": "document:README.md",
+      "target": "document:CONTRIBUTING.md",
       "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:docs/design.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:fuzz/README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:fixtures/oxiguitar-test.mid",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
-      "source": "file:docs/manual/src/architecture.md",
-      "target": "file:docs/manual/src/usage.md",
-      "type": "described_in",
+      "source": "document:README.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
       "direction": "forward",
-      "weight": 0.7
+      "weight": 0.5
     },
     {
-      "source": "file:docs/manual/book.toml",
-      "target": "file:docs/manual/src/SUMMARY.md",
+      "source": "document:README.md",
+      "target": "pipeline:.github/workflows/publish.yml",
       "type": "references",
       "direction": "forward",
-      "weight": 0.7
+      "weight": 1
     },
     {
-      "source": "file:src/lib.rs",
-      "target": "file:src/instruments.rs",
-      "type": "depends-on",
+      "source": "document:README.md",
+      "target": "pipeline:.github/workflows/release.yml",
+      "type": "references",
       "direction": "forward",
-      "weight": 0.8
+      "weight": 1
     },
     {
-      "source": "file:src/lib.rs",
-      "target": "file:src/log.rs",
-      "type": "depends-on",
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
       "direction": "forward",
-      "weight": 0.8
+      "weight": 1
     },
     {
-      "source": "file:src/lib.rs",
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/credits.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/how-it-works.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/install.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/requirements.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:docs/design.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
       "target": "file:src/read.rs",
-      "type": "depends-on",
+      "type": "documents",
       "direction": "forward",
-      "weight": 0.8
+      "weight": 0.5
     },
     {
-      "source": "file:src/lib.rs",
-      "target": "file:src/text.rs",
-      "type": "depends-on",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:src/lib.rs",
-      "target": "file:src/time.rs",
-      "type": "depends-on",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:src/lib.rs",
+      "source": "document:docs/manual/src/how-it-works.md",
       "target": "file:src/write.rs",
-      "type": "depends-on",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:fuzz/Cargo.toml",
+      "target": "file:fuzz/fuzz_targets/read.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:fuzz/Cargo.toml",
+      "target": "file:fuzz/fuzz_targets/write.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:fuzz/README.md",
+      "target": "file:fuzz/seeds.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "config:.github/dependabot.yml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:tests/suite.json",
+      "target": "file:scripts/test-all.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/read.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/write.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:watched_apt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Cargo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Out",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:build_plugin_files",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cache_dir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:check_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:corpus_through_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:describe_corpus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:env_info",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:fetch_readers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:info_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:latest_core_tag",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:pack_plugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:parse_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:plugin_names",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:prepare_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_capture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_contract",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_setup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_stage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:stream",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:tail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:this_os",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:write_summary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/instruments.rs",
+      "target": "class:src/instruments.rs:Kind",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/instruments.rs",
+      "target": "class:src/instruments.rs:Kind",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/instruments.rs",
+      "target": "function:src/instruments.rs:clef",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/instruments.rs",
+      "target": "function:src/instruments.rs:clef",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/instruments.rs",
+      "target": "function:src/instruments.rs:of",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/instruments.rs",
+      "target": "function:src/instruments.rs:of",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/instruments.rs",
+      "target": "function:src/instruments.rs:program_name",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/instruments.rs",
+      "target": "function:src/instruments.rs:program_name",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/instruments.rs",
+      "target": "function:src/instruments.rs:tuning",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/instruments.rs",
+      "target": "function:src/instruments.rs:tuning",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:MidiFile",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:MidiFile",
+      "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
       "source": "file:src/lib.rs",
       "target": "file:tests/contract.rs",
-      "type": "tests",
+      "type": "tested_by",
       "direction": "forward",
-      "weight": 0.8
+      "weight": 0.5
     },
     {
       "source": "file:src/lib.rs",
       "target": "file:tests/corpus.rs",
-      "type": "tests",
+      "type": "tested_by",
       "direction": "forward",
-      "weight": 0.8
+      "weight": 0.5
     },
     {
       "source": "file:src/lib.rs",
       "target": "file:tests/read_write.rs",
-      "type": "tests",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:tests/support/corpus.rs",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "function:src/lib.rs:read",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "function:src/lib.rs:read",
+      "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
       "source": "file:src/lib.rs",
-      "target": "file:tests/support/corpus.rs",
-      "type": "tests",
+      "target": "function:src/lib.rs:write",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "function:src/lib.rs:write",
+      "type": "exports",
       "direction": "forward",
       "weight": 0.8
+    },
+    {
+      "source": "file:src/log.rs",
+      "target": "class:src/log.rs:Log",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/log.rs",
+      "target": "class:src/log.rs:Log",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/log.rs",
+      "target": "function:src/log.rs:add",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "class:src/read.rs:Imported",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "class:src/read.rs:Imported",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "function:src/read.rs:bars",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "function:src/read.rs:build",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "function:src/read.rs:cell",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "function:src/read.rs:info",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "function:src/read.rs:keys",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "function:src/read.rs:lyric_line",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "function:src/read.rs:markers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "function:src/read.rs:quantise",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "function:src/read.rs:read",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "function:src/read.rs:read",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "function:src/read.rs:slices",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "function:src/read.rs:tempos",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "function:src/read.rs:track",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/text.rs",
+      "target": "function:src/text.rs:decode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/text.rs",
+      "target": "function:src/text.rs:decode",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/time.rs",
+      "target": "function:src/time.rs:fill",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/time.rs",
+      "target": "function:src/time.rs:fill",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/write.rs",
+      "target": "function:src/write.rs:channels",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/write.rs",
+      "target": "function:src/write.rs:encode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/write.rs",
+      "target": "function:src/write.rs:losses",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/write.rs",
+      "target": "function:src/write.rs:lyrics",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/write.rs",
+      "target": "function:src/write.rs:play",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/write.rs",
+      "target": "function:src/write.rs:signatures",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/write.rs",
+      "target": "function:src/write.rs:tempo_map",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/write.rs",
+      "target": "function:src/write.rs:tick",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/write.rs",
+      "target": "function:src/write.rs:write",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/write.rs",
+      "target": "function:src/write.rs:write",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "document:.github/pull_request_template.md",
+      "target": "document:CHANGELOG.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/instruments.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/log.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/read.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/text.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/time.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/write.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "file:src/instruments.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "file:src/log.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/read.rs",
+      "target": "file:src/text.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/write.rs",
+      "target": "file:src/log.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
     }
   ],
   "layers": [
     {
-      "name": "CI/CD Pipelines",
-      "nodes": [
-        "file:.github/workflows/ci.yml",
-        "file:.github/workflows/docs.yml",
-        "file:.github/workflows/publish.yml",
-        "file:.github/workflows/release.yml"
-      ],
-      "description": "CI/CD Pipelines layer"
-    },
-    {
-      "name": "Documentation",
-      "nodes": [
-        "file:README.md",
-        "file:CHANGELOG.md",
-        "file:CONTRIBUTING.md",
-        "file:docs/manual/src/SUMMARY.md",
-        "file:docs/manual/src/README.md",
-        "file:docs/manual/src/features.md",
-        "file:docs/manual/src/install.md",
-        "file:docs/manual/src/usage.md",
-        "file:docs/manual/src/architecture.md",
-        "file:docs/manual/src/testing.md",
-        "file:docs/manual/src/credits.md",
-        "file:docs/manual/src/contributing.md",
-        "file:docs/manual/book.toml",
-        "file:docs/design.md"
-      ],
-      "description": "Documentation layer"
-    },
-    {
-      "name": "Configuration",
-      "nodes": [
-        "file:Cargo.toml",
-        "file:clippy.toml",
-        "file:deny.toml",
-        "file:rustfmt.toml"
-      ],
-      "description": "Configuration layer"
-    },
-    {
-      "name": "Plugin Source",
-      "nodes": [
-        "file:manifest.json",
-        "file:CLAUDE.md",
-        "file:.github/dependabot.yml",
-        "file:.github/pull_request_template.md",
+      "id": "layer:plugin-interface",
+      "name": "Plugin Interface",
+      "description": "The plugin itself: the MidiFile type and its entry point (src/lib.rs, whose pub read and write are the whole interface), the manifest that names its two formats (mid read and write, rmi read only) and points at the manual, and the import log (src/log.rs) that both reading and writing use to name what was lost or noted.",
+      "nodeIds": [
         "file:src/lib.rs",
-        "file:src/instruments.rs",
-        "file:src/log.rs",
+        "config:manifest.json",
+        "file:src/log.rs"
+      ]
+    },
+    {
+      "id": "layer:reading",
+      "name": "Reading",
+      "description": "Reading a Standard MIDI File into OxiGuitar's score: src/read.rs parses the file and quantises its played times onto a grid, with the instruments a part gets (src/instruments.rs), text decoding (src/text.rs) and the note values for the lengths the file leaves (src/time.rs).",
+      "nodeIds": [
         "file:src/read.rs",
+        "file:src/instruments.rs",
         "file:src/text.rs",
-        "file:src/time.rs",
+        "file:src/time.rs"
+      ]
+    },
+    {
+      "id": "layer:writing",
+      "name": "Writing",
+      "description": "Writing a score as a Standard MIDI File from OxiGuitar's player timeline: src/write.rs plays the score out — repeats, endings and jumps, every note at the time and velocity OxiGuitar plays it, bends and effects as pitch bend and channel events — and encodes it as format 1.",
+      "nodeIds": [
         "file:src/write.rs"
-      ],
-      "description": "Plugin Source layer"
+      ]
     },
     {
-      "name": "Scripts",
-      "nodes": [
-        "file:build-oxp.sh",
-        "file:scripts/apt-install.sh",
-        "file:scripts/check-dco.sh",
-        "file:scripts/test-all.py"
-      ],
-      "description": "Scripts layer"
-    },
-    {
-      "name": "Test Infrastructure",
-      "nodes": [
+      "id": "layer:testing",
+      "name": "Testing",
+      "description": "The test runner and the suite's repository pointer: scripts/test-all.py (the same file in every repository), tests/suite.json, the contract suite that builds the .oxp file and checks it through OxiGuitar's own plugin host, the event-by-event read/write round trips, the corpus round trips and their shared support, and the repository's own test song.",
+      "nodeIds": [
+        "file:scripts/test-all.py",
+        "config:tests/suite.json",
         "file:tests/contract.rs",
-        "file:tests/corpus.rs",
         "file:tests/read_write.rs",
+        "file:tests/corpus.rs",
         "file:tests/support/corpus.rs",
-        "file:fuzz/fuzz_targets/read.rs",
-        "file:fuzz/fuzz_targets/write.rs",
         "file:fixtures/oxiguitar-test.mid"
-      ],
-      "description": "Test Infrastructure layer"
+      ]
+    },
+    {
+      "id": "layer:fuzzing",
+      "name": "Fuzzing",
+      "description": "The fuzz crate (its own workspace, so the main one never builds libFuzzer): two targets run with cargo-fuzz on nightly Rust — read (any bytes as a MIDI file) and write (whatever reads is written back and reads again) — seeded from the repository's fixtures, run in CI by the fuzz workflow.",
+      "nodeIds": [
+        "config:fuzz/Cargo.toml",
+        "document:fuzz/README.md",
+        "file:fuzz/seeds.sh",
+        "file:fuzz/fuzz_targets/read.rs",
+        "file:fuzz/fuzz_targets/write.rs"
+      ]
+    },
+    {
+      "id": "layer:build-and-packaging",
+      "name": "Build and Packaging",
+      "description": "The crate manifest, the toolchain and licence policies, the .oxp packer, and the CI package installer: Cargo.toml, clippy.toml, deny.toml, rustfmt.toml, build-oxp.sh and scripts/apt-install.sh.",
+      "nodeIds": [
+        "config:Cargo.toml",
+        "config:clippy.toml",
+        "config:deny.toml",
+        "config:rustfmt.toml",
+        "file:build-oxp.sh",
+        "file:scripts/apt-install.sh"
+      ]
+    },
+    {
+      "id": "layer:ci-and-scripts",
+      "name": "CI and Scripts",
+      "description": "The workflows and the update bot: CI (formatting, lint, the six-system test matrix, the Features page, cargo-deny), the manual build, the fuzz runs, the release test builds and draft releases, the release publish, and dependabot.",
+      "nodeIds": [
+        "pipeline:.github/workflows/ci.yml",
+        "pipeline:.github/workflows/docs.yml",
+        "pipeline:.github/workflows/fuzz.yml",
+        "pipeline:.github/workflows/publish.yml",
+        "pipeline:.github/workflows/release.yml",
+        "config:.github/dependabot.yml"
+      ]
+    },
+    {
+      "id": "layer:project-docs",
+      "name": "Project Documentation",
+      "description": "The repository's own documents: the README, the changelog, the contributing guide, the agent standing rules, the pull request template, and the design and decisions (docs/design.md).",
+      "nodeIds": [
+        "document:README.md",
+        "document:CHANGELOG.md",
+        "document:CONTRIBUTING.md",
+        "document:CLAUDE.md",
+        "document:.github/pull_request_template.md",
+        "document:docs/design.md"
+      ]
+    },
+    {
+      "id": "layer:documentation",
+      "name": "Documentation",
+      "description": "The mdBook manual and its configuration: the overview, how to use it, architecture and strategy, requirements and assumptions, installing, features and their tests, testing and credits.",
+      "nodeIds": [
+        "config:docs/manual/book.toml",
+        "document:docs/manual/src/README.md",
+        "document:docs/manual/src/SUMMARY.md",
+        "document:docs/manual/src/use-cases.md",
+        "document:docs/manual/src/how-it-works.md",
+        "document:docs/manual/src/requirements.md",
+        "document:docs/manual/src/install.md",
+        "document:docs/manual/src/features.md",
+        "document:docs/manual/src/testing.md",
+        "document:docs/manual/src/credits.md"
+      ]
     }
   ],
   "tour": [
     {
-      "title": "Plugin Overview",
-      "nodeId": "file:README.md",
-      "summary": "oxiguitar-midi-file plugin overview",
-      "layer": "Documentation"
+      "order": 1,
+      "title": "Project Overview",
+      "description": "Start with README.md: oxiguitar-midi-file is OxiGuitar's MIDI file format plugin — it opens and saves Standard MIDI Files (.mid, .midi, karaoke .kar, and RIFF MIDI .rmi), reading them by their contents (MThd, or RMID in a RIFF header), never by the extension. Not to be confused with oxiguitar-midi, the plugin that plays sound sets. The manual's front page explains what a MIDI file is and what opening one means: transcribing a performance onto a grid.",
+      "nodeIds": [
+        "document:README.md",
+        "document:docs/manual/src/README.md"
+      ]
     },
     {
-      "title": "Plugin Entry",
-      "nodeId": "file:src/lib.rs",
-      "summary": "Plugin entry point",
-      "layer": "Plugin Source"
+      "order": 2,
+      "title": "The Plugin",
+      "description": "src/lib.rs is the whole plugin: pub struct MidiFile implements Plugin, FormatReader and FormatWriter, and its two pub functions are the interface — read(data) parses a MIDI file, plain or RIFF, into OxiGuitar's score and its import log; write(score) writes a Standard MIDI File (format 1) with what the file can't hold. manifest.json names the plugin, its two formats and the signatures that recognise them, and points at the manual.",
+      "nodeIds": [
+        "file:src/lib.rs",
+        "config:manifest.json"
+      ]
     },
     {
-      "title": "read.rs",
-      "nodeId": "file:src/read.rs",
-      "summary": "src/read.rs component",
-      "layer": "Plugin Source"
+      "order": 3,
+      "title": "Reading a MIDI File",
+      "description": "src/read.rs turns the times notes were played into notation: each channel a track, the bars from the time signatures, and every note's start and end quantised onto the grid that fits its notes best (a slightly late sixteenth stays a sixteenth), cut into one voice with ties across cuts and bar lines. docs/design.md says what is read and written and what is left out, and why.",
+      "nodeIds": [
+        "file:src/read.rs",
+        "document:docs/design.md"
+      ]
     },
     {
-      "title": "write.rs",
-      "nodeId": "file:src/write.rs",
-      "summary": "src/write.rs component",
-      "layer": "Plugin Source"
+      "order": 4,
+      "title": "Writing a MIDI File",
+      "description": "src/write.rs doesn't copy the score, it takes the timeline OxiGuitar plays: repeats, endings and jumps played out, every note at the time and velocity OxiGuitar plays it, bends, slides and the whammy bar as pitch bend, and the effects as the MIDI sound plugin plays them — then encodes it all as format 1 at 960 ticks a quarter.",
+      "nodeIds": [
+        "file:src/write.rs"
+      ]
     },
     {
-      "title": "Cargo.toml",
-      "nodeId": "file:Cargo.toml",
-      "summary": "Cargo.toml component",
-      "layer": "Configuration"
+      "order": 5,
+      "title": "The Tests",
+      "description": "tests/contract.rs builds this crate as an .oxp file and checks it through OxiGuitar's own plugin host; tests/read_write.rs reads MIDI files made here event by event and writes what was read back; tests/corpus.rs round-trips every MIDI file in your corpus. scripts/test-all.py runs them all with one command, and tests/suite.json is the suite's pointer for this repository.",
+      "nodeIds": [
+        "file:tests/contract.rs",
+        "file:tests/read_write.rs",
+        "file:scripts/test-all.py",
+        "config:tests/suite.json"
+      ]
     },
     {
-      "title": "ci.yml",
-      "nodeId": "file:.github/workflows/ci.yml",
-      "summary": ".github/workflows/ci.yml component",
-      "layer": "CI/CD Pipelines"
+      "order": 6,
+      "title": "Fuzzing",
+      "description": "fuzz/ fuzzes the reader and the writer with cargo-fuzz on nightly Rust: read (any bytes as a MIDI file, never a panic) and write (whatever reads is written back and reads again), seeded from the repository's fixtures by seeds.sh. The fuzz.yml workflow runs them on pull requests that touch the reader, the writer or the fixtures.",
+      "nodeIds": [
+        "document:fuzz/README.md",
+        "pipeline:.github/workflows/fuzz.yml"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "From Source to .oxp, and What CI Checks",
+      "description": "Cargo.toml names the dependencies — the SDK, score model and player by git tag v0.29.0, and midly for the bytes — and build-oxp.sh packs the release file: manifest.json first, then the library as plugin.so. ci.yml checks formatting, lints and docs on MSRV, runs cargo test and the Features-page check on six systems, and runs cargo-deny; release.yml builds the packages and a draft release, and publish.yml tells the package repositories about it.",
+      "nodeIds": [
+        "config:Cargo.toml",
+        "file:build-oxp.sh",
+        "pipeline:.github/workflows/ci.yml",
+        "pipeline:.github/workflows/release.yml",
+        "pipeline:.github/workflows/publish.yml"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "The Manual",
+      "description": "docs/manual/ is the mdBook manual published to GitHub Pages: SUMMARY.md lists the pages, and how-it-works.md explains the architecture and its limits — the midly library used as published with its gaps fixed in the plugin's own code, the file type decided from the first bytes, and what is left out on purpose. The docs.yml workflow builds it and publishes it.",
+      "nodeIds": [
+        "document:docs/manual/src/SUMMARY.md",
+        "document:docs/manual/src/how-it-works.md",
+        "pipeline:.github/workflows/docs.yml"
+      ]
     }
   ]
 }
